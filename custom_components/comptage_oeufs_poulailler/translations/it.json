@@ -34,11 +34,15 @@
           "notify_service": "Oppure azione di notifica (es. notify.mobile_app_telefono)",
           "prompt": "Istruzioni per l'IA",
           "sensitivity": "Soglia di variazione dell'immagine prima di chiamare l'IA",
-          "snapshot_days": "Conservazione delle foto"
+          "snapshot_days": "Conservazione delle foto",
+          "night_mode_entity": "Selettore giorno/notte della telecamera (facoltativo)",
+          "night_mode_option": "Opzione bianco e nero (vuoto = automatico)"
         },
         "data_description": {
           "prompt": "{pondoirs} viene sostituito dal numero di nidi. Lascia il testo predefinito per seguire la lingua di Home Assistant.",
-          "sensitivity": "Se è cambiata una percentuale di pixel inferiore a questa dall'ultima analisi, l'IA non viene richiamata (0 = chiamare sempre l'IA)."
+          "sensitivity": "Se è cambiata una percentuale di pixel inferiore a questa dall'ultima analisi, l'IA non viene richiamata (0 = chiamare sempre l'IA).",
+          "night_mode_entity": "Prima di ogni foto la telecamera passa in bianco e nero e poi torna alla sua modalità: un uovo marrone sulla paglia si vede allora come uno bianco. Lasciare vuoto per scattare la foto così com'è.",
+          "night_mode_option": "Valore del selettore che forza il bianco e nero (es. blackwhite). Vuoto: trovato automaticamente."
         }
       }
     }

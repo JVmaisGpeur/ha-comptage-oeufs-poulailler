@@ -34,11 +34,15 @@
           "notify_service": "Ou action de notification (ex. notify.mobile_app_telephone)",
           "prompt": "Consigne donnée à l'IA",
           "sensitivity": "Seuil de changement d'image avant d'appeler l'IA",
-          "snapshot_days": "Durée de conservation des photos"
+          "snapshot_days": "Durée de conservation des photos",
+          "night_mode_entity": "Sélecteur jour/nuit de la caméra (facultatif)",
+          "night_mode_option": "Option noir et blanc (vide = automatique)"
         },
         "data_description": {
           "prompt": "{pondoirs} est remplacé par le nombre de pondoirs. Laissez le texte par défaut pour suivre la langue de Home Assistant.",
-          "sensitivity": "Si moins de ce pourcentage de pixels a changé depuis la dernière analyse, l'IA n'est pas rappelée (0 = toujours appeler l'IA)."
+          "sensitivity": "Si moins de ce pourcentage de pixels a changé depuis la dernière analyse, l'IA n'est pas rappelée (0 = toujours appeler l'IA).",
+          "night_mode_entity": "Avant chaque photo, la caméra passe en noir et blanc puis revient à son mode : un œuf brun sur la paille se voit alors aussi bien qu'un œuf blanc. Laisser vide pour prendre la photo telle quelle.",
+          "night_mode_option": "Valeur du sélecteur qui force le noir et blanc (ex. blackwhite). Vide : trouvée automatiquement."
         }
       }
     }

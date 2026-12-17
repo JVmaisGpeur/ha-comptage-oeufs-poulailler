@@ -4,7 +4,7 @@
  * MIT License – JVmaisGpeur
  */
 const DOMAIN = "comptage_oeufs_poulailler";
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.2.0";
 
 const DEFAULTS = {
   // language: "en", // force a language (default: the user's Home Assistant language)

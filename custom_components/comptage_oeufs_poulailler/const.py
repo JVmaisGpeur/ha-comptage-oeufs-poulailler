@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "comptage_oeufs_poulailler"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 STORAGE_VERSION = 1
 
@@ -18,6 +18,8 @@ CONF_PROMPT = "prompt"
 CONF_SENSITIVITY = "sensitivity"
 CONF_SNAPSHOT_DAYS = "snapshot_days"
 CONF_IMPORT_ENTITY = "import_entity"
+CONF_NIGHT_MODE = "night_mode_entity"
+CONF_NIGHT_OPTION = "night_mode_option"
 
 DEFAULT_NESTS = 2
 DEFAULT_SENSITIVITY = 0.1  # % de pixels modifiés en dessous duquel l'image est jugée identique (un œuf ≈ 0,2-2 %)
@@ -35,6 +37,7 @@ RETRY_DELAYS = (30, 60, 120)  # s entre deux essais si la caméra ou l'IA échou
 FINAL_RETRY_DELAY = 5  # min : nouvel essai si le comptage final a échoué
 AI_TIMEOUT = 120  # s
 CAMERA_TIMEOUT = 20  # s
+NIGHT_SETTLE = 6  # s : temps laissé à la caméra pour passer en noir et blanc avant la photo
 FORCE_AI_AFTER = 60  # min : au-delà, l'IA est rappelée même si l'image semble identique
 DIFF_PIXEL_THRESHOLD = 30  # écart de niveau de gris (0-255) pour qu'un pixel compte comme modifié
 THUMB_SIZE = (160, 120)

@@ -52,6 +52,8 @@ Copiez `custom_components/comptage_oeufs_poulailler` dans votre dossier `config/
 
 Le bouton **Configurer** permet ensuite de changer la consigne de l'IA (`{pondoirs}` est remplacé par le nombre de pondoirs), le seuil de changement d'image, la durée de conservation des photos (30 jours par défaut) ou une action de notification (ex. `notify.mobile_app_telephone`).
 
+**Photo en noir et blanc (1.2.0)** : si la caméra a un sélecteur jour/nuit (entité `select`, par exemple « Mode jour/nuit » des caméras Reolink), choisissez-le dans **Configurer**. Avant chaque photo, la caméra passe en noir et blanc, attend quelques secondes, puis revient à son mode dès que l'IA a répondu. Un œuf brun posé sur la paille se voit alors aussi bien qu'un œuf blanc. L'option noir et blanc est trouvée toute seule (`blackwhite`, `night`…) ; sinon, indiquez sa valeur. Sur une caméra à batterie, chaque changement de mode la sollicite un peu plus.
+
 ## Carte
 
 Elle est chargée automatiquement. Ajoutez-la à un tableau de bord :
@@ -103,6 +105,7 @@ Toutes acceptent `config_entry_id` pour viser un poulailler précis.
 ## Astuces
 
 - **Le comptage rate des œufs ?** Ouvrez « Photos des détections » : les deux photos et les valeurs lues montrent si c'est l'IA qui se trompe (affinez la consigne) ou la photo (cadrage, lumière).
+- **Les œufs bruns ou foncés ne sont pas comptés ?** En couleur, ils se confondent avec la paille. Activez la photo en noir et blanc (sélecteur jour/nuit dans **Configurer**).
 - **L'IA est appelée trop souvent ?** Montez le seuil de changement d'image (ex. 0,3 %). **Un œuf est raté ?** Baissez-le, ou mettez 0 pour toujours appeler l'IA.
 - **« Service d'IA surchargé » dans le journal ?** Ça vient du fournisseur d'IA : essayez un modèle plus léger (Gemini « Lite »).
 - **Caméra sur batterie** : réduisez la plage horaire et augmentez l'intervalle.

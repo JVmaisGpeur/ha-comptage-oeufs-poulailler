@@ -34,11 +34,15 @@
           "notify_service": "Of meldingsactie (bijv. notify.mobile_app_telefoon)",
           "prompt": "Instructies voor de AI",
           "sensitivity": "Drempel voor beeldwijziging voordat de AI wordt aangeroepen",
-          "snapshot_days": "Bewaartermijn van foto's"
+          "snapshot_days": "Bewaartermijn van foto's",
+          "night_mode_entity": "Dag/nacht-keuze van de camera (optioneel)",
+          "night_mode_option": "Zwart-witoptie (leeg = automatisch)"
         },
         "data_description": {
           "prompt": "{pondoirs} wordt vervangen door het aantal legnesten. Laat de standaardtekst staan om de taal van Home Assistant te volgen.",
-          "sensitivity": "Als sinds de laatste analyse minder pixels dan dit percentage zijn gewijzigd, wordt de AI niet opnieuw aangeroepen (0 = AI altijd aanroepen)."
+          "sensitivity": "Als sinds de laatste analyse minder pixels dan dit percentage zijn gewijzigd, wordt de AI niet opnieuw aangeroepen (0 = AI altijd aanroepen).",
+          "night_mode_entity": "Voor elke foto schakelt de camera naar zwart-wit en daarna terug: een bruin ei in het stro is dan even goed zichtbaar als een wit. Leeg laten om de foto zonder wijziging te nemen.",
+          "night_mode_option": "Waarde van de keuze die zwart-wit forceert (bijv. blackwhite). Leeg: automatisch gevonden."
         }
       }
     }

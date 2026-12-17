@@ -52,6 +52,8 @@ Copy `custom_components/comptage_oeufs_poulailler` into your `config/custom_comp
 
 The **Configure** button then lets you change the AI instructions (`{pondoirs}` is replaced by the number of nesting boxes; keep the default text to follow Home Assistant's language), the image change threshold, the photo retention (30 days by default) or a notify action (e.g. `notify.mobile_app_phone`).
 
+**Black-and-white photo (1.2.0)**: if the camera has a day/night selector (a `select` entity, e.g. the "Day/night mode" of Reolink cameras), choose it in **Configure**. Before each photo the camera switches to black and white, waits a few seconds, then goes back to its mode as soon as the AI has answered. A brown egg on straw is then as visible as a white one. The black-and-white option is found automatically (`blackwhite`, `night`…); otherwise enter its value. On a battery camera, each mode change uses a little more battery.
+
 ## Card
 
 It is loaded automatically. Add it to a dashboard:
@@ -103,6 +105,7 @@ All accept `config_entry_id` to target one coop. Action names are kept in French
 ## Tips
 
 - **Eggs are missed?** Open “Detection photos”: both photos and the values read show whether the AI is wrong (refine the instructions) or the picture (framing, light).
+- **Brown or dark eggs are not counted?** In colour they blend with the straw. Turn on the black-and-white photo (day/night selector in **Configure**).
 - **The AI is called too often?** Raise the image change threshold (e.g. 0.3 %). **An egg is missed?** Lower it, or set 0 to always call the AI.
 - **“AI service overloaded” in the journal?** That comes from the AI provider. Try a lighter model (Gemini “Lite”).
 - **Battery camera**: shorten the time window and increase the interval.

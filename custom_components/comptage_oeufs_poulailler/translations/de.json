@@ -34,11 +34,15 @@
           "notify_service": "Oder Benachrichtigungsaktion (z. B. notify.mobile_app_handy)",
           "prompt": "Anweisung an die KI",
           "sensitivity": "Bildänderungsschwelle vor dem Aufruf der KI",
-          "snapshot_days": "Aufbewahrungsdauer der Fotos"
+          "snapshot_days": "Aufbewahrungsdauer der Fotos",
+          "night_mode_entity": "Tag/Nacht-Auswahl der Kamera (optional)",
+          "night_mode_option": "Schwarz-Weiß-Option (leer = automatisch)"
         },
         "data_description": {
           "prompt": "{pondoirs} wird durch die Anzahl der Legenester ersetzt. Behalte den Standardtext, damit er der Sprache von Home Assistant folgt.",
-          "sensitivity": "Haben sich seit der letzten Analyse weniger Pixel als dieser Prozentsatz geändert, wird die KI nicht erneut aufgerufen (0 = KI immer aufrufen)."
+          "sensitivity": "Haben sich seit der letzten Analyse weniger Pixel als dieser Prozentsatz geändert, wird die KI nicht erneut aufgerufen (0 = KI immer aufrufen).",
+          "night_mode_entity": "Vor jedem Foto wird die Kamera auf Schwarz-Weiß gestellt und danach zurückgesetzt: Ein braunes Ei im Stroh ist dann so gut sichtbar wie ein weißes. Leer lassen, um das Foto unverändert aufzunehmen.",
+          "night_mode_option": "Wert der Auswahl, der Schwarz-Weiß erzwingt (z. B. blackwhite). Leer: wird automatisch gefunden."
         }
       }
     }

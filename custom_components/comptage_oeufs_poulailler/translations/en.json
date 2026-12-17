@@ -34,11 +34,15 @@
           "notify_service": "Or notify action (e.g. notify.mobile_app_phone)",
           "prompt": "Instructions given to the AI",
           "sensitivity": "Image change threshold before calling the AI",
-          "snapshot_days": "Photo retention"
+          "snapshot_days": "Photo retention",
+          "night_mode_entity": "Day/night mode selector of the camera (optional)",
+          "night_mode_option": "Black-and-white option (empty = automatic)"
         },
         "data_description": {
           "prompt": "{pondoirs} is replaced by the number of nesting boxes. Leave the default text to follow Home Assistant's language.",
-          "sensitivity": "If fewer pixels than this percentage changed since the last analysis, the AI is not called again (0 = always call the AI)."
+          "sensitivity": "If fewer pixels than this percentage changed since the last analysis, the AI is not called again (0 = always call the AI).",
+          "night_mode_entity": "Before each photo the camera is switched to black and white, then put back: a brown egg on straw is then as visible as a white one. Leave empty to take the photo as it is.",
+          "night_mode_option": "Value of the selector that forces black and white (e.g. blackwhite). Empty: found automatically."
         }
       }
     }

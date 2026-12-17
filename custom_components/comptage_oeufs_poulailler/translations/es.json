@@ -34,11 +34,15 @@
           "notify_service": "O acción de notificación (p. ej. notify.mobile_app_telefono)",
           "prompt": "Instrucciones para la IA",
           "sensitivity": "Umbral de cambio de imagen antes de llamar a la IA",
-          "snapshot_days": "Conservación de las fotos"
+          "snapshot_days": "Conservación de las fotos",
+          "night_mode_entity": "Selector día/noche de la cámara (opcional)",
+          "night_mode_option": "Opción blanco y negro (vacío = automático)"
         },
         "data_description": {
           "prompt": "{pondoirs} se sustituye por el número de nidos. Deja el texto predeterminado para que siga el idioma de Home Assistant.",
-          "sensitivity": "Si ha cambiado menos de este porcentaje de píxeles desde el último análisis, no se vuelve a llamar a la IA (0 = llamar siempre a la IA)."
+          "sensitivity": "Si ha cambiado menos de este porcentaje de píxeles desde el último análisis, no se vuelve a llamar a la IA (0 = llamar siempre a la IA).",
+          "night_mode_entity": "Antes de cada foto la cámara pasa a blanco y negro y luego vuelve a su modo: un huevo marrón sobre la paja se ve entonces tan bien como uno blanco. Dejar vacío para tomar la foto tal cual.",
+          "night_mode_option": "Valor del selector que fuerza el blanco y negro (p. ej. blackwhite). Vacío: se busca automáticamente."
         }
       }
     }

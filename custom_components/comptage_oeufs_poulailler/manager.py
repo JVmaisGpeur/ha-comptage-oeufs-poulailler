@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 import logging
 from pathlib import Path
 import shutil
-from typing import Any
+from typing import Any, AsyncIterator
 
 from homeassistant.components import camera
 from homeassistant.config_entries import ConfigEntry
@@ -20,6 +21,9 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_NIGHT_MODE,
+    CONF_NIGHT_OPTION,
+    NIGHT_SETTLE,
     AI_TIMEOUT,
     CAMERA_TIMEOUT,
     CONF_AI_TASK,
@@ -48,7 +52,14 @@ from .const import (
     STORAGE_VERSION,
 )
 from .i18n import render_line, text
-from .logic import build_prompt, changed_fraction, parse_legacy_history, stats, thumbnail
+from .logic import (
+    build_prompt,
+    changed_fraction,
+    night_option,
+    parse_legacy_history,
+    stats,
+    thumbnail,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -380,27 +391,34 @@ class PoulaillerManager:
         attempts = len(RETRY_DELAYS) + 1
         for attempt in range(attempts):
             wait = RETRY_DELAYS[attempt] if attempt < len(RETRY_DELAYS) else None
-            try:
-                image = await camera.async_get_image(
-                    self.hass, self.camera_entity, timeout=CAMERA_TIMEOUT
-                )
-                content = image.content
-            except HomeAssistantError as err:
-                self._log("camera_unavailable", reading=label, error=str(err)[:80])
+            # Black-and-white photo if asked (a brown egg on straw is then as visible as a
+            # white one); the camera goes back to its mode right after the AI has answered.
+            async with self._night_mode():
+                try:
+                    image = await camera.async_get_image(
+                        self.hass, self.camera_entity, timeout=CAMERA_TIMEOUT
+                    )
+                    content = image.content
+                except HomeAssistantError as err:
+                    self._log("camera_unavailable", reading=label, error=str(err)[:80])
+                    content = None
+                if content is not None:
+                    thumb = await self.hass.async_add_executor_job(thumbnail, content)
+                    reused = self._reuse_last(thumb, force)
+                    result = None if reused is not None else await self._ask_ai(content)
+
+            if content is None:
                 if wait is None:
                     return None
                 await asyncio.sleep(wait)
                 continue
 
-            thumb = await self.hass.async_add_executor_job(thumbnail, content)
-            reused = self._reuse_last(thumb, force)
             if reused is not None:
                 self._log(
                     "unchanged", reading=label, pct=float(reused[1]), n=reused[0].eggs
                 )
                 return reused[0]
 
-            result = await self._ask_ai(content)
             if not isinstance(result, tuple):
                 if wait is None:
                     self._log("ai_failed", reading=label, reason=result)
@@ -421,6 +439,42 @@ class PoulaillerManager:
                 self._log("hen_seen", reading=label, n=eggs)
             return Reading(eggs, hen, content)
         return None
+
+    @asynccontextmanager
+    async def _night_mode(self) -> AsyncIterator[None]:
+        """Puts the day/night selector on black and white for the photo, then back."""
+        entity = self.options.get(CONF_NIGHT_MODE)
+        state = self.hass.states.get(entity) if entity else None
+        previous = state.state if state is not None else None
+        target = None
+        if state is not None and previous not in ("unavailable", "unknown"):
+            target = night_option(state.attributes.get("options"), self.options.get(CONF_NIGHT_OPTION))
+            if target is None:
+                self._log("night_unknown", entity=entity)
+        elif entity:
+            self._log("night_unavailable", entity=entity)
+        switched = False
+        if target is not None and target != previous:
+            try:
+                await self.hass.services.async_call(
+                    "select", "select_option", {"entity_id": entity, "option": target}, blocking=True
+                )
+                switched = True
+            except HomeAssistantError as err:
+                self._log("night_failed", entity=entity, error=str(err)[:80])
+        try:
+            if switched:
+                await asyncio.sleep(NIGHT_SETTLE)
+            yield
+        finally:
+            if switched:
+                try:
+                    await self.hass.services.async_call(
+                        "select", "select_option", {"entity_id": entity, "option": previous},
+                        blocking=True,
+                    )
+                except HomeAssistantError as err:
+                    self._log("night_restore_failed", entity=entity, option=previous, error=str(err)[:80])
 
     def _reuse_last(self, thumb: bytes | None, force: bool) -> tuple[Reading, float] | None:
         """Last reading again if the image has not changed (saves AI calls)."""

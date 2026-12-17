@@ -16,6 +16,8 @@ from .const import (
     CONF_IMPORT_ENTITY,
     CONF_NAME,
     CONF_NESTS,
+    CONF_NIGHT_MODE,
+    CONF_NIGHT_OPTION,
     CONF_NOTIFY_ENTITY,
     CONF_NOTIFY_SERVICE,
     CONF_PROMPT,
@@ -31,6 +33,7 @@ from .i18n import text
 CAMERA = selector.EntitySelector(selector.EntitySelectorConfig(domain="camera"))
 AI_TASK = selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task"))
 NOTIFY = selector.EntitySelector(selector.EntitySelectorConfig(domain="notify"))
+SELECT = selector.EntitySelector(selector.EntitySelectorConfig(domain="select"))
 INPUT_TEXT = selector.EntitySelector(selector.EntitySelectorConfig(domain="input_text"))
 NESTS = selector.NumberSelector(
     selector.NumberSelectorConfig(min=1, max=20, step=1, mode=selector.NumberSelectorMode.BOX)
@@ -99,7 +102,10 @@ class PoulaillerOptionsFlow(OptionsFlow):
             user_input[CONF_NESTS] = int(user_input[CONF_NESTS])
             user_input[CONF_SNAPSHOT_DAYS] = int(user_input[CONF_SNAPSHOT_DAYS])
             # Un champ vidé doit vraiment effacer l'ancienne valeur de entry.data
-            for key in (CONF_AI_TASK, CONF_NOTIFY_ENTITY, CONF_NOTIFY_SERVICE, CONF_PROMPT):
+            for key in (
+                CONF_AI_TASK, CONF_NOTIFY_ENTITY, CONF_NOTIFY_SERVICE, CONF_PROMPT,
+                CONF_NIGHT_MODE, CONF_NIGHT_OPTION,
+            ):
                 user_input.setdefault(key, None)
             # The default prompt is not stored: it then follows the HA language
             if (user_input.get(CONF_PROMPT) or "").strip() == default_prompt.strip():
@@ -117,6 +123,8 @@ class PoulaillerOptionsFlow(OptionsFlow):
                     CONF_PROMPT,
                     description={"suggested_value": current.get(CONF_PROMPT) or default_prompt},
                 ): PROMPT,
+                _optional(CONF_NIGHT_MODE, current): SELECT,
+                _optional(CONF_NIGHT_OPTION, current): str,
                 vol.Required(
                     CONF_SENSITIVITY, default=current.get(CONF_SENSITIVITY, DEFAULT_SENSITIVITY)
                 ): SENSITIVITY,

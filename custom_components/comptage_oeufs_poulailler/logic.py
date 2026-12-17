@@ -8,6 +8,26 @@ import re
 
 from .const import DIFF_PIXEL_THRESHOLD, THUMB_SIZE
 
+# Noms courants de l'option « noir et blanc » des sélecteurs jour/nuit (Reolink, Tapo, Dahua, Hikvision…)
+NIGHT_NAMES = ("blackwhite", "black_white", "black & white", "black and white", "bw", "b/w", "night", "nuit", "noir et blanc")
+
+
+def night_option(options: list[str] | None, wanted: str | None = None) -> str | None:
+    """Option du sélecteur jour/nuit qui force le noir et blanc (None si introuvable)."""
+    options = [str(o) for o in (options or [])]
+    if wanted:
+        wanted = wanted.strip()
+        for option in options:
+            if option == wanted or option.lower() == wanted.lower():
+                return option
+        return None
+    folded = {option.lower().strip(): option for option in options}
+    for name in NIGHT_NAMES:
+        if name in folded:
+            return folded[name]
+    return None
+
+
 _OLD_FORMAT = re.compile(r"^\s*(\d{2})/(\d{2})/(\d{2,4})\s*:\s*(\d+)\s*$")
 
 
