@@ -92,6 +92,9 @@
     "switch": {
       "comptage_automatique": {
         "name": "Contagem automática"
+      },
+      "verification_du_comptage": {
+        "name": "Verificação da contagem"
       }
     },
     "number": {

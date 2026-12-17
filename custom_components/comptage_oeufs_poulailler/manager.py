@@ -105,6 +105,7 @@ def _default_data() -> dict[str, Any]:
         "today": 0,
         "baseline": None,  # œufs actuellement dans les pondoirs (None = pas encore initialisé)
         "auto": True,
+        "verify": True,  # 2nd photo to confirm each change (off = one AI call less per change)
         "start": DEFAULT_START,
         "end": DEFAULT_END,
         "interval": DEFAULT_INTERVAL,
@@ -342,6 +343,25 @@ class PoulaillerManager:
             return True
 
         rising = n1 > base
+        if not self.data.get("verify", True):
+            # Without verification the first reading is accepted at once (one AI call less)
+            if rising:
+                new = n1 - base
+                self.data["baseline"] = n1
+                self._set_today(self.data["today"] + new)
+                images = await self._save_event("confirme", r1, None, base, n1)
+                self.data["last_egg"] = {
+                    "time": dt_util.now().isoformat(),
+                    "image": images[-1] if images else None,
+                }
+                self._log("accepted_unverified", reading=_reading(1), n=n1, new=new, today=self.data["today"])
+                await self._notify_new(new)
+            else:
+                self.data["baseline"] = n1
+                await self._save_event("ramassage", r1, None, base, n1)
+                self._log("collect_unverified", n=n1)
+            return True
+
         self._log(
             "rise_wait" if rising else "drop_wait",
             reading=_reading(1), n=n1, base=base, delay=self.delay,
@@ -548,13 +568,13 @@ class PoulaillerManager:
         return True
 
     async def _save_event(
-        self, kind: str, r1: Reading, r2: Reading, before: int, after: int
+        self, kind: str, r1: Reading, r2: Reading | None, before: int, after: int
     ) -> list[str]:
         now = dt_util.now()
         event_id = now.strftime("%Y%m%d_%H%M%S")
         images: list[str] = []
         for index, reading in enumerate((r1, r2), start=1):
-            if reading.image is None:
+            if reading is None or reading.image is None:
                 continue
             name = f"{EVENTS_DIR}/{event_id}_{index}.jpg"
             if await self._write(name, reading.image):
@@ -566,9 +586,9 @@ class PoulaillerManager:
                 "time": now.isoformat(),
                 "type": kind,
                 "lecture1": r1.eggs,
-                "lecture2": r2.eggs,
+                "lecture2": r2.eggs if r2 is not None else None,
                 "poule1": r1.hen,
-                "poule2": r2.hen,
+                "poule2": r2.hen if r2 is not None else None,
                 "avant": before,
                 "apres": after,
                 "images": images,

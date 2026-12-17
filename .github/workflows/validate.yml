@@ -32,3 +32,4 @@ jobs:
       - run: python tests/test_aucune_donnee_personnelle.py
       - run: python -m py_compile custom_components/comptage_oeufs_poulailler/*.py
       - run: python tests/test_mode_nuit.py
+      - run: node --check custom_components/comptage_oeufs_poulailler/frontend/comptage-oeufs-poulailler-card.js

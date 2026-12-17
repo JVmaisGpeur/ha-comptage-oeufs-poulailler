@@ -88,6 +88,7 @@ Les identifiants suivent la langue de Home Assistant au moment de l'ajout. Exemp
 | `image.<nom>_dernier_oeuf_detecte` | Photo du dernier œuf confirmé |
 | `button.<nom>_compter_maintenant`, `button.<nom>_oeufs_ramasses` | Actions |
 | `switch.<nom>_comptage_automatique` | Pause / reprise |
+| `switch.<nom>_verification_du_comptage` | 2ᵉ photo pour confirmer chaque changement (désactiver = une requête IA de moins par changement) |
 | `time.<nom>_heure_de_debut`, `time.<nom>_heure_de_fin` | Plage de comptage |
 | `number.<nom>_intervalle_de_comptage`, `number.<nom>_delai_de_confirmation` | Réglages (minutes) |
 
@@ -106,6 +107,7 @@ Toutes acceptent `config_entry_id` pour viser un poulailler précis.
 
 - **Le comptage rate des œufs ?** Ouvrez « Photos des détections » : les deux photos et les valeurs lues montrent si c'est l'IA qui se trompe (affinez la consigne) ou la photo (cadrage, lumière).
 - **Les œufs bruns ou foncés ne sont pas comptés ?** En couleur, ils se confondent avec la paille. Activez la photo en noir et blanc (sélecteur jour/nuit dans **Configurer**).
+- **Économiser des requêtes IA ?** Dans la carte, ⚙️ Réglages, décochez « Vérifier chaque changement par une 2ᵉ photo » (interrupteur « Vérification du comptage », 1.3.0). Un nouvel œuf ou un ramassage est alors accepté dès la 1ʳᵉ photo : une requête de moins par changement, mais une erreur de lecture de l'IA n'est plus rattrapée. Le plus gros gain reste l'intervalle de comptage et le seuil de changement d'image.
 - **L'IA est appelée trop souvent ?** Montez le seuil de changement d'image (ex. 0,3 %). **Un œuf est raté ?** Baissez-le, ou mettez 0 pour toujours appeler l'IA.
 - **« Service d'IA surchargé » dans le journal ?** Ça vient du fournisseur d'IA : essayez un modèle plus léger (Gemini « Lite »).
 - **Caméra sur batterie** : réduisez la plage horaire et augmentez l'intervalle.

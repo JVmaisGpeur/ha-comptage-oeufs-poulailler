@@ -88,6 +88,7 @@ Entity IDs follow your language when the integration is added. With an English H
 | `image.coop_last_detected_egg` | Photo of the last confirmed egg |
 | `button.coop_count_now`, `button.coop_eggs_collected` | Actions |
 | `switch.coop_automatic_counting` | Pause / resume |
+| `switch.coop_count_verification` | 2nd photo to confirm each change (off = one AI request less per change) |
 | `time.coop_start_time`, `time.coop_end_time` | Counting window |
 | `number.coop_counting_interval`, `number.coop_confirmation_delay` | Settings (minutes) |
 
@@ -106,6 +107,7 @@ All accept `config_entry_id` to target one coop. Action names are kept in French
 
 - **Eggs are missed?** Open “Detection photos”: both photos and the values read show whether the AI is wrong (refine the instructions) or the picture (framing, light).
 - **Brown or dark eggs are not counted?** In colour they blend with the straw. Turn on the black-and-white photo (day/night selector in **Configure**).
+- **Save AI requests?** In the card, ⚙️ Settings, untick "Check each change with a 2nd photo" ("Count verification" switch, 1.3.0). A new egg or a collection is then accepted on the first photo: one request less per change, but an AI misread is no longer caught. The biggest savings still come from the counting interval and the image change threshold.
 - **The AI is called too often?** Raise the image change threshold (e.g. 0.3 %). **An egg is missed?** Lower it, or set 0 to always call the AI.
 - **“AI service overloaded” in the journal?** That comes from the AI provider. Try a lighter model (Gemini “Lite”).
 - **Battery camera**: shorten the time window and increase the interval.

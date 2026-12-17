@@ -4,7 +4,7 @@
  * MIT License – JVmaisGpeur
  */
 const DOMAIN = "comptage_oeufs_poulailler";
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.3.0";
 
 const DEFAULTS = {
   // language: "en", // force a language (default: the user's Home Assistant language)
@@ -52,6 +52,7 @@ const I18N = {
     reading: "Reading {n}", nests: "nests", no_photo: "No photo",
     photos: "🖼️ Detection photos", recent: "{n} recent", photos_empty: "Photos of new eggs (and of unconfirmed readings) will appear here.",
     settings: "⚙️ Settings", start: "Counting starts", end: "Counting ends", every: "Count every (min)", delay: "Delay before the 2nd reading (min)",
+    verify: "Check each change with a 2nd photo", verify_hint: "Off: a new egg or a collection is accepted on the first photo. One AI request less per change, but a misread is no longer caught.", unverified: "not verified",
     settings_hint: "Camera, AI, notification, AI instructions and photo retention: Settings › Devices & services › Comptage Œufs Poulailler › Configure.",
     card_desc: "Egg counter, editable history, chart and detection photos.",
   },
@@ -72,6 +73,7 @@ const I18N = {
     reading: "Lecture {n}", nests: "pondoirs", no_photo: "Pas de photo",
     photos: "🖼️ Photos des détections", recent: "{n} récente(s)", photos_empty: "Les photos des nouveaux œufs (et des lectures non confirmées) apparaîtront ici.",
     settings: "⚙️ Réglages", start: "Début du comptage", end: "Fin du comptage", every: "Comptage toutes les (min)", delay: "Délai avant la 2ᵉ lecture (min)",
+    verify: "Vérifier chaque changement par une 2ᵉ photo", verify_hint: "Désactivé : un nouvel œuf ou un ramassage est accepté dès la 1ʳᵉ photo. Une requête IA de moins par changement, mais une erreur de lecture n'est plus rattrapée.", unverified: "sans vérification",
     settings_hint: "Caméra, IA, notification, consigne et conservation des photos : Paramètres › Appareils et services › Comptage Œufs Poulailler › Configurer.",
     card_desc: "Compteur d'œufs, historique corrigeable, graphique et photos des détections.",
   },
@@ -92,6 +94,7 @@ const I18N = {
     reading: "Messung {n}", nests: "Nester", no_photo: "Kein Foto",
     photos: "🖼️ Erkennungsfotos", recent: "{n} neueste", photos_empty: "Fotos neuer Eier (und nicht bestätigter Messungen) erscheinen hier.",
     settings: "⚙️ Einstellungen", start: "Beginn der Zählung", end: "Ende der Zählung", every: "Zählen alle (min)", delay: "Wartezeit vor der 2. Messung (min)",
+    verify: "Jede Änderung mit einem 2. Foto prüfen", verify_hint: "Aus: Ein neues Ei oder ein Einsammeln wird beim 1. Foto übernommen. Eine KI-Anfrage weniger pro Änderung, aber ein Lesefehler wird nicht mehr erkannt.", unverified: "ohne Prüfung",
     settings_hint: "Kamera, KI, Benachrichtigung, KI-Anweisung und Fotoaufbewahrung: Einstellungen › Geräte & Dienste › Comptage Œufs Poulailler › Konfigurieren.",
     card_desc: "Eierzähler, korrigierbarer Verlauf, Diagramm und Erkennungsfotos.",
   },
@@ -112,6 +115,7 @@ const I18N = {
     reading: "Lectura {n}", nests: "nidos", no_photo: "Sin foto",
     photos: "🖼️ Fotos de detecciones", recent: "{n} reciente(s)", photos_empty: "Aquí aparecerán las fotos de los huevos nuevos (y de las lecturas no confirmadas).",
     settings: "⚙️ Ajustes", start: "Inicio del recuento", end: "Fin del recuento", every: "Contar cada (min)", delay: "Espera antes de la 2.ª lectura (min)",
+    verify: "Verificar cada cambio con una 2.ª foto", verify_hint: "Desactivado: un huevo nuevo o una recogida se acepta con la 1.ª foto. Una petición de IA menos por cambio, pero un error de lectura ya no se corrige.", unverified: "sin verificación",
     settings_hint: "Cámara, IA, notificación, instrucciones y conservación de fotos: Ajustes › Dispositivos y servicios › Comptage Œufs Poulailler › Configurar.",
     card_desc: "Contador de huevos, historial editable, gráfico y fotos de detecciones.",
   },
@@ -132,6 +136,7 @@ const I18N = {
     reading: "Lettura {n}", nests: "nidi", no_photo: "Nessuna foto",
     photos: "🖼️ Foto dei rilevamenti", recent: "{n} recenti", photos_empty: "Qui appariranno le foto delle nuove uova (e delle letture non confermate).",
     settings: "⚙️ Impostazioni", start: "Inizio del conteggio", end: "Fine del conteggio", every: "Conta ogni (min)", delay: "Attesa prima della 2ª lettura (min)",
+    verify: "Verifica ogni cambiamento con una 2ª foto", verify_hint: "Disattivato: un nuovo uovo o una raccolta viene accettato alla 1ª foto. Una richiesta IA in meno per cambiamento, ma un errore di lettura non viene più corretto.", unverified: "senza verifica",
     settings_hint: "Telecamera, IA, notifica, istruzioni e conservazione delle foto: Impostazioni › Dispositivi e servizi › Comptage Œufs Poulailler › Configura.",
     card_desc: "Contatore di uova, cronologia modificabile, grafico e foto dei rilevamenti.",
   },
@@ -152,6 +157,7 @@ const I18N = {
     reading: "Meting {n}", nests: "nesten", no_photo: "Geen foto",
     photos: "🖼️ Detectiefoto's", recent: "{n} recent", photos_empty: "Foto's van nieuwe eieren (en van niet-bevestigde metingen) verschijnen hier.",
     settings: "⚙️ Instellingen", start: "Start van de telling", end: "Einde van de telling", every: "Tellen elke (min)", delay: "Wachttijd vóór de 2e meting (min)",
+    verify: "Elke wijziging controleren met een 2e foto", verify_hint: "Uit: een nieuw ei of rapen wordt bij de 1e foto aanvaard. Eén AI-verzoek minder per wijziging, maar een leesfout wordt niet meer opgevangen.", unverified: "zonder controle",
     settings_hint: "Camera, AI, melding, AI-instructies en bewaartermijn van foto's: Instellingen › Apparaten & diensten › Comptage Œufs Poulailler › Configureren.",
     card_desc: "Eierteller, aanpasbare geschiedenis, grafiek en detectiefoto's.",
   },
@@ -172,6 +178,7 @@ const I18N = {
     reading: "Leitura {n}", nests: "ninhos", no_photo: "Sem foto",
     photos: "🖼️ Fotos das deteções", recent: "{n} recente(s)", photos_empty: "As fotos dos ovos novos (e das leituras não confirmadas) aparecerão aqui.",
     settings: "⚙️ Definições", start: "Início da contagem", end: "Fim da contagem", every: "Contar a cada (min)", delay: "Espera antes da 2.ª leitura (min)",
+    verify: "Verificar cada alteração com uma 2.ª foto", verify_hint: "Desligado: um ovo novo ou uma recolha é aceite na 1.ª foto. Menos um pedido de IA por alteração, mas um erro de leitura deixa de ser corrigido.", unverified: "sem verificação",
     settings_hint: "Câmara, IA, notificação, instruções e conservação das fotos: Definições › Dispositivos e serviços › Comptage Œufs Poulailler › Configurar.",
     card_desc: "Contador de ovos, histórico editável, gráfico e fotos das deteções.",
   },
@@ -393,6 +400,11 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
 
   _onChange(ev) {
     const el = ev.target;
+    if (el.dataset.toggle) {
+      const sw = this._entity(el.dataset.toggle);
+      if (sw) this._service("switch", el.checked ? "turn_on" : "turn_off", { entity_id: sw });
+      return;
+    }
     const setting = el.dataset.setting;
     if (!setting) return;
     const id = this._entity(setting);
@@ -578,7 +590,10 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
         const r1 = this._t("reading", { n: 1 });
         const r2 = this._t("reading", { n: 2 });
         const when = this._fmtTime(e.time);
-        const detail = `${r1}: ${e.lecture1}${e.poule1 ? " 🐔" : ""} · ${r2}: ${e.lecture2}${e.poule2 ? " 🐔" : ""} · ${this._t("nests")} ${e.avant} → ${e.apres}`;
+        const second = e.lecture2 === null || e.lecture2 === undefined
+          ? this._t("unverified")
+          : `${r2}: ${e.lecture2}${e.poule2 ? " 🐔" : ""}`;
+        const detail = `${r1}: ${e.lecture1}${e.poule1 ? " 🐔" : ""} · ${second} · ${this._t("nests")} ${e.avant} → ${e.apres}`;
         const imgs = (e.urls || [])
           .filter(Boolean)
           .map(
@@ -601,13 +616,16 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
 
   _renderSettings() {
     const s = this._data.settings;
+    const verify = this._data.verify !== false;
     return `<details class="section" data-section="settings" ${this._open.has("settings") ? "open" : ""}>
         <summary>${this._t("settings")}</summary>
+        <label class="check"><input type="checkbox" data-toggle="verification_du_comptage" ${verify ? "checked" : ""}> ${this._t("verify")}</label>
+        <small class="hint">${this._t("verify_hint")}</small>
         <div class="settings">
           <label>${this._t("start")} <input type="time" data-setting="heure_de_debut" value="${esc(s.start.slice(0, 5))}"></label>
           <label>${this._t("end")} <input type="time" data-setting="heure_de_fin" value="${esc(s.end.slice(0, 5))}"></label>
           <label>${this._t("every")} <input type="number" min="5" max="120" step="5" data-setting="intervalle_de_comptage" value="${s.interval}"></label>
-          <label>${this._t("delay")} <input type="number" min="1" max="15" data-setting="delai_de_confirmation" value="${s.delay}"></label>
+          <label>${this._t("delay")} <input type="number" min="1" max="15" data-setting="delai_de_confirmation" value="${s.delay}" ${verify ? "" : "disabled"}></label>
         </div>
         <small class="hint">${this._t("settings_hint")}</small>
       </details>`;
@@ -673,6 +691,7 @@ const STYLE = `
   .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .thumbs img { width: 100%; border-radius: 8px; cursor: zoom-in; }
   .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 6px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .settings label { display: flex; flex-direction: column; gap: 4px; font-size: .85em; color: var(--secondary-text-color); }
   .hint { display: block; margin-top: 8px; color: var(--secondary-text-color); }
   .empty { text-align: center; color: var(--secondary-text-color); padding: 16px; }
