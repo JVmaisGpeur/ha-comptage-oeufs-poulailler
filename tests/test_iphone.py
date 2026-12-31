@@ -59,11 +59,12 @@ def test_nouvelle_photo_a_sa_place_reservee(page):
 def test_les_listes_gardent_leur_position(page):
     r = page.evaluate("""async () => {
       const q = (s) => R().querySelector(s);
-      q('.scroll').scrollTop = 200; q('.journal').scrollTop = 40;
-      await lecture(300, { oeufs: 5, lignes: 7 });
-      return [q('.scroll').scrollTop, q('.journal').scrollTop];
+      q('.scroll').scrollTop = 200; q('.journal').scrollTop = 12;
+      const avant = q('.journal').scrollTop;
+      await lecture(300, { oeufs: 5, lignes: 9 });
+      return [q('.scroll').scrollTop, avant > 0, q('.journal').scrollTop - avant];
     }""")
-    assert r == [200, 40]
+    assert r == [200, True, 0]
 
 
 def test_panne_passagere_garde_la_carte(page):
