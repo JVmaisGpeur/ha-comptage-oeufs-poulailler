@@ -90,6 +90,7 @@ Entity IDs follow your language when the integration is added. With an English H
 | `switch.coop_automatic_counting` | Pause / resume |
 | `switch.coop_count_verification` | 2nd photo to confirm each change (off = one AI request less per change) |
 | `time.coop_start_time`, `time.coop_end_time` | Counting window |
+| `number.coop_decoy_eggs` | Number of decoy eggs left in the nests (0 to 20) |
 | `number.coop_counting_interval`, `number.coop_confirmation_delay` | Settings (minutes) |
 
 ## Actions
@@ -98,7 +99,7 @@ Entity IDs follow your language when the integration is added. With an English H
 |---|---|
 | `comptage_oeufs_poulailler.compter_maintenant` | – (count now) |
 | `comptage_oeufs_poulailler.corriger` | `date`, `nombre` (correct a day) |
-| `comptage_oeufs_poulailler.oeufs_ramasses` | `restants`, 0 by default (eggs collected) |
+| `comptage_oeufs_poulailler.oeufs_ramasses` | `restants`, 0 by default, decoys not included (eggs collected) |
 | `comptage_oeufs_poulailler.importer_historique` | `entity_id` of an `input_text` (import history) |
 
 All accept `config_entry_id` to target one coop. Action names are kept in French for compatibility; their descriptions are translated in the UI.
@@ -107,6 +108,7 @@ All accept `config_entry_id` to target one coop. Action names are kept in French
 
 - **Eggs are missed?** Open “Detection photos”: both photos and the values read show whether the AI is wrong (refine the instructions) or the picture (framing, light).
 - **Brown or dark eggs are not counted?** In colour they blend with the straw. Turn on the black-and-white photo (day/night selector in **Configure**).
+- **Decoy eggs in the nests?** (1.4.0) Enter how many in the card, ⚙️ Settings. The AI is told about them and counts them with the others, because they are hard to tell from real eggs on a photo; the integration then removes them. They never appear in the totals, in "in the nests" or in notifications. Change the number **at the moment** you add or remove some, preferably with empty nests. The note is also added to a customised prompt: if yours already mentioned decoys, remove that part.
 - **Save AI requests?** In the card, ⚙️ Settings, untick "Check each change with a 2nd photo" ("Count verification" switch, 1.3.0). A new egg or a collection is then accepted on the first photo: one request less per change, but an AI misread is no longer caught. The biggest savings still come from the counting interval and the image change threshold.
 - **The AI is called too often?** Raise the image change threshold (e.g. 0.3 %). **An egg is missed?** Lower it, or set 0 to always call the AI.
 - **“AI service overloaded” in the journal?** That comes from the AI provider. Try a lighter model (Gemini “Lite”).
