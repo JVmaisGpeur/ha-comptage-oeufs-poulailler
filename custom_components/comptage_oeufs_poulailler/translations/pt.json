@@ -103,6 +103,9 @@
       },
       "delai_de_confirmation": {
         "name": "Atraso de confirmação"
+      },
+      "faux_oeufs": {
+        "name": "Ovos falsos"
       }
     },
     "time": {
@@ -158,7 +161,7 @@
         },
         "restants": {
           "name": "Ovos deixados",
-          "description": "Ovos deixados nos ninhos (ex. um ovo falso)."
+          "description": "Ovos verdadeiros deixados nos ninhos. Os falsos têm a sua própria definição: não os inclua aqui."
         }
       }
     },

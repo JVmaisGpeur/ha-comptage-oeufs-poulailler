@@ -97,6 +97,30 @@ def stats(history: dict[str, int], today: date) -> dict[str, int]:
     }
 
 
-def build_prompt(template: str, nests: int) -> str:
-    """Remplace {pondoirs} sans risquer d'erreur de format sur les autres accolades."""
-    return (template or "").replace("{pondoirs}", str(nests))
+def build_prompt(template: str, nests: int, fake_note: str = "") -> str:
+    """Remplace {pondoirs} sans risquer d'erreur de format sur les autres accolades.
+
+    fake_note (faux œufs) est ajoutée à la fin, même quand la consigne est personnalisée."""
+    prompt = (template or "").replace("{pondoirs}", str(nests))
+    return f"{prompt.rstrip()} {fake_note}" if fake_note else prompt
+
+
+def real_eggs(seen: int, fake: int) -> int:
+    """Vrais œufs parmi ceux que l'IA voit : elle compte tout, les faux œufs sont retirés ici.
+
+    Un faux œuf se distingue mal d'un vrai sur une photo : demander à l'IA de les reconnaître
+    donnerait un résultat différent d'une photo à l'autre."""
+    return max(0, int(seen) - max(0, int(fake)))
+
+
+def after_fake_change(before: int, fake: int, seen: int, base: int) -> str:
+    """Première lecture après un changement du nombre de faux œufs.
+
+    « wait »  : tous les faux œufs ne sont pas encore en place, rien ne change ;
+    « count » : plus d'œufs que les faux œufs ajoutés ne l'expliquent, de vrais œufs sont arrivés ;
+    « set »   : le contenu des pondoirs est repris tel quel, sans rien compter comme pondu."""
+    if seen < fake:
+        return "wait"
+    if fake > before and real_eggs(seen, fake) > base:
+        return "count"
+    return "set"

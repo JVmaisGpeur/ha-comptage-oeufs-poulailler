@@ -93,6 +93,7 @@ def ws_data(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg
             "baseline": data["baseline"],
             "auto": data["auto"],
             "verify": data.get("verify", True),
+            "fake": manager.fake,
             "counting": manager.counting,
             "settings": {k: data[k] for k in ("start", "end", "interval", "delay")},
             "stats": manager.stats(),

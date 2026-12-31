@@ -46,6 +46,7 @@ from .const import (
     FINAL_RETRY_DELAY,
     FORCE_AI_AFTER,
     MAX_EVENTS,
+    MAX_FAKE,
     MAX_JOURNAL,
     MEDIA_FOLDER,
     RETRY_DELAYS,
@@ -53,10 +54,12 @@ from .const import (
 )
 from .i18n import render_line, text
 from .logic import (
+    after_fake_change,
     build_prompt,
     changed_fraction,
     night_option,
     parse_legacy_history,
+    real_eggs,
     stats,
     thumbnail,
 )
@@ -96,6 +99,7 @@ class Reading:
     hen: bool
     image: bytes | None
     reused: bool = False
+    seen: int = 0  # eggs seen by the AI, decoys included
 
 
 def _default_data() -> dict[str, Any]:
@@ -110,6 +114,8 @@ def _default_data() -> dict[str, Any]:
         "end": DEFAULT_END,
         "interval": DEFAULT_INTERVAL,
         "delay": DEFAULT_DELAY,
+        "fake": 0,  # decoy eggs left in the nests: the AI counts them, then they are removed
+        "fake_from": None,  # previous number of decoys until a reading has taken the new one into account
         "events": [],
         "journal": [],
         "last_reading": None,
@@ -169,6 +175,10 @@ class PoulaillerManager:
     @property
     def delay(self) -> int:
         return int(self.data["delay"])
+
+    @property
+    def fake(self) -> int:
+        return int(self.data.get("fake") or 0)
 
     # ------------------------------------------------------------------ cycle de vie
     async def async_setup(self) -> None:
@@ -323,18 +333,33 @@ class PoulaillerManager:
         self._ensure_today()
         self._log("cycle_start", cycle=True, source={"key": f"source_{source}"})
 
+        fake = self.fake
         r1 = await self._reading(1, force=source != "auto")
         if r1 is None:
             self._log("reading_failed", reading=_reading(1))
             return False
+        if self._fake_changed(fake):
+            return True
 
         base = self.data["baseline"]
         if base is None:
             self.data["baseline"] = r1.eggs
+            self.data["fake_from"] = None
             self._log("init", n=r1.eggs)
             return True
 
         n1 = r1.eggs
+        before = self.data.get("fake_from")
+        if before is not None and not (r1.hen and n1 < base):
+            # First reading since the number of decoys changed: they must not count as laid
+            action = after_fake_change(before, fake, r1.seen, base)
+            if action == "wait":
+                return True
+            self.data["fake_from"] = None
+            if action == "set":
+                self.data["baseline"] = n1
+                self._log("fake_sync", fake=fake, n=n1)
+                return True
         if n1 == base:
             self._log("same", reading=_reading(1), n=n1)
             return True
@@ -375,6 +400,8 @@ class PoulaillerManager:
         if r2 is None:
             self._log("reading_failed", reading=_reading(2))
             return True
+        if self._fake_changed(fake):
+            return True
         base2 = self.data["baseline"] if self.data["baseline"] is not None else base
         n2 = r2.eggs
 
@@ -403,6 +430,14 @@ class PoulaillerManager:
             self._log("collect_confirmed", n=remaining)
         else:
             self._log("drop_not_confirmed", reading=_reading(2), n=n2, base=base2)
+        return True
+
+    def _fake_changed(self, fake: int) -> bool:
+        """The number of decoys changed during the reading: it is worth nothing, wait for the next one."""
+        if self.fake == fake:
+            return False
+        self._ref_thumb = None
+        self._log("fake_changed")
         return True
 
     async def _reading(self, number: int, *, force: bool) -> Reading | None:
@@ -447,17 +482,22 @@ class PoulaillerManager:
                 await asyncio.sleep(wait)
                 continue
 
-            eggs, hen = result
+            seen, hen = result
+            fake = self.fake
+            eggs = real_eggs(seen, fake)
             self._ref_thumb = thumb
             self.data["last_reading"] = {
                 "time": dt_util.now().isoformat(),
                 "eggs": eggs,
+                "seen": seen,
                 "hen": hen,
             }
             await self._write(LAST_IMAGE, content)
             if hen:
                 self._log("hen_seen", reading=label, n=eggs)
-            return Reading(eggs, hen, content)
+            elif seen < fake:
+                self._log("fake_missing", reading=label, seen=seen, fake=fake)
+            return Reading(eggs, hen, content, seen=seen)
         return None
 
     @asynccontextmanager
@@ -508,12 +548,14 @@ class PoulaillerManager:
         fraction = changed_fraction(thumb, self._ref_thumb)
         if fraction >= sensitivity:
             return None
-        return Reading(int(last["eggs"]), bool(last["hen"]), None, reused=True), fraction
+        seen = int(last.get("seen", last["eggs"]))
+        return Reading(int(last["eggs"]), bool(last["hen"]), None, reused=True, seen=seen), fraction
 
     def prompt(self) -> str:
         nests = int(self.options.get(CONF_NESTS, DEFAULT_NESTS))
         template = self.options.get(CONF_PROMPT) or text(self.language, "prompt")
-        return build_prompt(template, nests)
+        note = text(self.language, "prompt_fake", n=self.fake) if self.fake else ""
+        return build_prompt(template, nests, note)
 
     async def _ask_ai(self, content: bytes) -> tuple[int, bool] | dict[str, Any] | str:
         """(eggs, hen) on success, otherwise the reason of the failure."""
@@ -527,7 +569,7 @@ class PoulaillerManager:
             "instructions": self.prompt(),
             "structure": {
                 "eggs": {
-                    "description": text(lang, "field_eggs"),
+                    "description": text(lang, "field_eggs_fake" if self.fake else "field_eggs"),
                     "required": True,
                     "selector": {"number": {"min": 0, "max": 60, "mode": "box"}},
                 },
@@ -591,6 +633,7 @@ class PoulaillerManager:
                 "poule2": r2.hen if r2 is not None else None,
                 "avant": before,
                 "apres": after,
+                "faux": self.fake,
                 "images": images,
             },
         )
@@ -666,6 +709,21 @@ class PoulaillerManager:
             value = value.replace(microsecond=0).isoformat()
         self.data[key] = value
         self._updated()
+
+    @callback
+    def async_set_fake(self, value: int) -> None:
+        """Decoys left in the nests. The next reading takes the change into account."""
+        value = max(0, min(MAX_FAKE, int(value)))
+        before = self.fake
+        if value == before:
+            return
+        if self.data.get("fake_from") is None:
+            self.data["fake_from"] = before
+        self.data["fake"] = value
+        if self.data["fake_from"] == value:
+            self.data["fake_from"] = None  # back to the previous number: nothing to take into account
+        self._ref_thumb = None  # the next photo goes to the AI, even if it looks unchanged
+        self._log("fake_set", n=value)
 
     # ------------------------------------------------------------------ read
     def stats(self) -> dict[str, int]:

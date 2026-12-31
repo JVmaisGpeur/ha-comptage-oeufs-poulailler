@@ -103,6 +103,9 @@
       },
       "delai_de_confirmation": {
         "name": "Bevestigingsvertraging"
+      },
+      "faux_oeufs": {
+        "name": "Nepeieren"
       }
     },
     "time": {
@@ -158,7 +161,7 @@
         },
         "restants": {
           "name": "Achtergelaten eieren",
-          "description": "In de nesten gelaten eieren (bijv. een nepei)."
+          "description": "Echte eieren die in de nesten blijven. Nepeieren hebben een eigen instelling: tel ze hier niet mee."
         }
       }
     },

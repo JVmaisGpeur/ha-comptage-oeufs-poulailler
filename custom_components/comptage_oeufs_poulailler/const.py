@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "comptage_oeufs_poulailler"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 STORAGE_VERSION = 1
 
@@ -31,6 +31,7 @@ DEFAULT_START = "08:00:00"
 DEFAULT_END = "17:30:00"
 DEFAULT_INTERVAL = 15  # min
 DEFAULT_DELAY = 2  # min
+MAX_FAKE = 20  # faux œufs (leurres) laissés dans les pondoirs
 
 # Comportement interne
 RETRY_DELAYS = (30, 60, 120)  # s entre deux essais si la caméra ou l'IA échoue (4 essais au total)

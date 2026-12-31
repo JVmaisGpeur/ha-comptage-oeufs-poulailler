@@ -103,6 +103,9 @@
       },
       "delai_de_confirmation": {
         "name": "Retraso de confirmación"
+      },
+      "faux_oeufs": {
+        "name": "Huevos falsos"
       }
     },
     "time": {
@@ -158,7 +161,7 @@
         },
         "restants": {
           "name": "Huevos dejados",
-          "description": "Huevos dejados en los nidos (p. ej. un huevo falso)."
+          "description": "Huevos de verdad dejados en los nidos. Los falsos tienen su propio ajuste: no los incluya aquí."
         }
       }
     },

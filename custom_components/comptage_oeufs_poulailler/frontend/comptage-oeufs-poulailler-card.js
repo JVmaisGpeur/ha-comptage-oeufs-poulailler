@@ -4,7 +4,7 @@
  * MIT License – JVmaisGpeur
  */
 const DOMAIN = "comptage_oeufs_poulailler";
-const CARD_VERSION = "1.3.0";
+const CARD_VERSION = "1.4.0";
 
 const DEFAULTS = {
   // language: "en", // force a language (default: the user's Home Assistant language)
@@ -53,6 +53,7 @@ const I18N = {
     photos: "🖼️ Detection photos", recent: "{n} recent", photos_empty: "Photos of new eggs (and of unconfirmed readings) will appear here.",
     settings: "⚙️ Settings", start: "Counting starts", end: "Counting ends", every: "Count every (min)", delay: "Delay before the 2nd reading (min)",
     verify: "Check each change with a 2nd photo", verify_hint: "Off: a new egg or a collection is accepted on the first photo. One AI request less per change, but a misread is no longer caught.", unverified: "not verified",
+    fake: "Decoy eggs in the nests", fake_hint: "Decoys placed to encourage hens to lay in the nests. The AI counts them, then they are removed: they never appear in the totals. Change this number at the moment you add or remove some.", fake_plus: "+ {n} decoy(s)",
     settings_hint: "Camera, AI, notification, AI instructions and photo retention: Settings › Devices & services › Comptage Œufs Poulailler › Configure.",
     card_desc: "Egg counter, editable history, chart and detection photos.",
   },
@@ -74,6 +75,7 @@ const I18N = {
     photos: "🖼️ Photos des détections", recent: "{n} récente(s)", photos_empty: "Les photos des nouveaux œufs (et des lectures non confirmées) apparaîtront ici.",
     settings: "⚙️ Réglages", start: "Début du comptage", end: "Fin du comptage", every: "Comptage toutes les (min)", delay: "Délai avant la 2ᵉ lecture (min)",
     verify: "Vérifier chaque changement par une 2ᵉ photo", verify_hint: "Désactivé : un nouvel œuf ou un ramassage est accepté dès la 1ʳᵉ photo. Une requête IA de moins par changement, mais une erreur de lecture n'est plus rattrapée.", unverified: "sans vérification",
+    fake: "Faux œufs dans les pondoirs", fake_hint: "Leurres posés pour inciter les poules à pondre au bon endroit. L'IA les compte, puis ils sont retirés : ils n'apparaissent jamais dans les totaux. Changez ce nombre au moment où vous en ajoutez ou en retirez.", fake_plus: "+ {n} faux",
     settings_hint: "Caméra, IA, notification, consigne et conservation des photos : Paramètres › Appareils et services › Comptage Œufs Poulailler › Configurer.",
     card_desc: "Compteur d'œufs, historique corrigeable, graphique et photos des détections.",
   },
@@ -95,6 +97,7 @@ const I18N = {
     photos: "🖼️ Erkennungsfotos", recent: "{n} neueste", photos_empty: "Fotos neuer Eier (und nicht bestätigter Messungen) erscheinen hier.",
     settings: "⚙️ Einstellungen", start: "Beginn der Zählung", end: "Ende der Zählung", every: "Zählen alle (min)", delay: "Wartezeit vor der 2. Messung (min)",
     verify: "Jede Änderung mit einem 2. Foto prüfen", verify_hint: "Aus: Ein neues Ei oder ein Einsammeln wird beim 1. Foto übernommen. Eine KI-Anfrage weniger pro Änderung, aber ein Lesefehler wird nicht mehr erkannt.", unverified: "ohne Prüfung",
+    fake: "Eierattrappen in den Nestern", fake_hint: "Attrappen, damit die Hennen in die Nester legen. Die KI zählt sie mit, danach werden sie abgezogen: Sie erscheinen nie in den Summen. Ändern Sie die Zahl, sobald Sie welche hinzufügen oder entfernen.", fake_plus: "+ {n} Attrappe(n)",
     settings_hint: "Kamera, KI, Benachrichtigung, KI-Anweisung und Fotoaufbewahrung: Einstellungen › Geräte & Dienste › Comptage Œufs Poulailler › Konfigurieren.",
     card_desc: "Eierzähler, korrigierbarer Verlauf, Diagramm und Erkennungsfotos.",
   },
@@ -116,6 +119,7 @@ const I18N = {
     photos: "🖼️ Fotos de detecciones", recent: "{n} reciente(s)", photos_empty: "Aquí aparecerán las fotos de los huevos nuevos (y de las lecturas no confirmadas).",
     settings: "⚙️ Ajustes", start: "Inicio del recuento", end: "Fin del recuento", every: "Contar cada (min)", delay: "Espera antes de la 2.ª lectura (min)",
     verify: "Verificar cada cambio con una 2.ª foto", verify_hint: "Desactivado: un huevo nuevo o una recogida se acepta con la 1.ª foto. Una petición de IA menos por cambio, pero un error de lectura ya no se corrige.", unverified: "sin verificación",
+    fake: "Huevos falsos en los nidos", fake_hint: "Señuelos para animar a las gallinas a poner en los nidos. La IA los cuenta y luego se restan: nunca aparecen en los totales. Cambie este número en el momento de añadir o quitar alguno.", fake_plus: "+ {n} falso(s)",
     settings_hint: "Cámara, IA, notificación, instrucciones y conservación de fotos: Ajustes › Dispositivos y servicios › Comptage Œufs Poulailler › Configurar.",
     card_desc: "Contador de huevos, historial editable, gráfico y fotos de detecciones.",
   },
@@ -137,6 +141,7 @@ const I18N = {
     photos: "🖼️ Foto dei rilevamenti", recent: "{n} recenti", photos_empty: "Qui appariranno le foto delle nuove uova (e delle letture non confermate).",
     settings: "⚙️ Impostazioni", start: "Inizio del conteggio", end: "Fine del conteggio", every: "Conta ogni (min)", delay: "Attesa prima della 2ª lettura (min)",
     verify: "Verifica ogni cambiamento con una 2ª foto", verify_hint: "Disattivato: un nuovo uovo o una raccolta viene accettato alla 1ª foto. Una richiesta IA in meno per cambiamento, ma un errore di lettura non viene più corretto.", unverified: "senza verifica",
+    fake: "Uova finte nei nidi", fake_hint: "Richiami per invitare le galline a deporre nei nidi. L'IA le conta, poi vengono sottratte: non compaiono mai nei totali. Cambi il numero nel momento in cui ne aggiunge o ne toglie.", fake_plus: "+ {n} finte",
     settings_hint: "Telecamera, IA, notifica, istruzioni e conservazione delle foto: Impostazioni › Dispositivi e servizi › Comptage Œufs Poulailler › Configura.",
     card_desc: "Contatore di uova, cronologia modificabile, grafico e foto dei rilevamenti.",
   },
@@ -158,6 +163,7 @@ const I18N = {
     photos: "🖼️ Detectiefoto's", recent: "{n} recent", photos_empty: "Foto's van nieuwe eieren (en van niet-bevestigde metingen) verschijnen hier.",
     settings: "⚙️ Instellingen", start: "Start van de telling", end: "Einde van de telling", every: "Tellen elke (min)", delay: "Wachttijd vóór de 2e meting (min)",
     verify: "Elke wijziging controleren met een 2e foto", verify_hint: "Uit: een nieuw ei of rapen wordt bij de 1e foto aanvaard. Eén AI-verzoek minder per wijziging, maar een leesfout wordt niet meer opgevangen.", unverified: "zonder controle",
+    fake: "Nepeieren in de nesten", fake_hint: "Lokeieren om de kippen in de nesten te laten leggen. De AI telt ze mee, daarna worden ze afgetrokken: ze staan nooit in de totalen. Wijzig dit aantal op het moment dat u er toevoegt of wegneemt.", fake_plus: "+ {n} nep",
     settings_hint: "Camera, AI, melding, AI-instructies en bewaartermijn van foto's: Instellingen › Apparaten & diensten › Comptage Œufs Poulailler › Configureren.",
     card_desc: "Eierteller, aanpasbare geschiedenis, grafiek en detectiefoto's.",
   },
@@ -179,6 +185,7 @@ const I18N = {
     photos: "🖼️ Fotos das deteções", recent: "{n} recente(s)", photos_empty: "As fotos dos ovos novos (e das leituras não confirmadas) aparecerão aqui.",
     settings: "⚙️ Definições", start: "Início da contagem", end: "Fim da contagem", every: "Contar a cada (min)", delay: "Espera antes da 2.ª leitura (min)",
     verify: "Verificar cada alteração com uma 2.ª foto", verify_hint: "Desligado: um ovo novo ou uma recolha é aceite na 1.ª foto. Menos um pedido de IA por alteração, mas um erro de leitura deixa de ser corrigido.", unverified: "sem verificação",
+    fake: "Ovos falsos nos ninhos", fake_hint: "Chamarizes para incentivar as galinhas a pôr nos ninhos. A IA conta-os e depois são subtraídos: nunca aparecem nos totais. Altere este número no momento em que acrescenta ou retira algum.", fake_plus: "+ {n} falso(s)",
     settings_hint: "Câmara, IA, notificação, instruções e conservação das fotos: Definições › Dispositivos e serviços › Comptage Œufs Poulailler › Configurar.",
     card_desc: "Contador de ovos, histórico editável, gráfico e fotos das deteções.",
   },
@@ -476,7 +483,7 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
         <div class="big">${d.today}</div>
         <div class="big-label">${this._t(d.today === 1 ? "eggs_today_one" : "eggs_today_other")}</div>
         <div class="kpis">
-          <div><b>${d.baseline ?? "–"}</b><span>${this._t("in_nests")}</span></div>
+          <div><b>${d.baseline ?? "–"}</b><span>${this._t("in_nests")}${d.fake ? ` <i>${this._t("fake_plus", { n: d.fake })}</i>` : ""}</span></div>
           <div><b>${s.hier ?? 0}</b><span>${this._t("yesterday")}</span></div>
           <div><b>${s["7_jours"] ?? 0}</b><span>${this._t("days7")}</span></div>
           <div><b>${s.ce_mois ?? 0}</b><span>${this._t("this_month")}</span></div>
@@ -497,7 +504,7 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
       return src ? `<img class="photo live" data-src="${esc(src)}" src="${esc(src)}" alt="${esc(this._t("camera"))}">` : "";
     }
     if (!d.last_image_url) return `<div class="empty small">${this._t("no_photo_yet")}</div>`;
-    const cap = this._t("last_analysis", { time: this._fmtTime(last.time), n: last.eggs }) + (last.hen ? ` · ${this._t("hen_on_nest")}` : "");
+    const cap = this._t("last_analysis", { time: this._fmtTime(last.time), n: last.eggs }) + (d.fake ? ` ${this._t("fake_plus", { n: d.fake })}` : "") + (last.hen ? ` · ${this._t("hen_on_nest")}` : "");
     return `<figure>
         <img class="photo" src="${esc(d.last_image_url)}" alt="${esc(this._t("last_photo"))}" data-action="zoom" data-src="${esc(d.last_image_url)}" data-caption="${esc(cap)}">
         <figcaption>${esc(cap)}</figcaption></figure>`;
@@ -593,7 +600,7 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
         const second = e.lecture2 === null || e.lecture2 === undefined
           ? this._t("unverified")
           : `${r2}: ${e.lecture2}${e.poule2 ? " 🐔" : ""}`;
-        const detail = `${r1}: ${e.lecture1}${e.poule1 ? " 🐔" : ""} · ${second} · ${this._t("nests")} ${e.avant} → ${e.apres}`;
+        const detail = `${r1}: ${e.lecture1}${e.poule1 ? " 🐔" : ""} · ${second} · ${this._t("nests")} ${e.avant} → ${e.apres}${e.faux ? ` · ${this._t("fake_plus", { n: e.faux })}` : ""}`;
         const imgs = (e.urls || [])
           .filter(Boolean)
           .map(
@@ -626,7 +633,9 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
           <label>${this._t("end")} <input type="time" data-setting="heure_de_fin" value="${esc(s.end.slice(0, 5))}"></label>
           <label>${this._t("every")} <input type="number" min="5" max="120" step="5" data-setting="intervalle_de_comptage" value="${s.interval}"></label>
           <label>${this._t("delay")} <input type="number" min="1" max="15" data-setting="delai_de_confirmation" value="${s.delay}" ${verify ? "" : "disabled"}></label>
+          ${this._data.entities?.faux_oeufs ? `<label>${this._t("fake")} <input type="number" min="0" max="20" step="1" data-setting="faux_oeufs" value="${this._data.fake ?? 0}"></label>` : ""}
         </div>
+        ${this._data.entities?.faux_oeufs ? `<small class="hint">${this._t("fake_hint")}</small>` : ""}
         <small class="hint">${this._t("settings_hint")}</small>
       </details>`;
   }
@@ -648,6 +657,7 @@ const STYLE = `
   .kpis div { background: var(--secondary-background-color); border-radius: 10px; padding: 6px 4px; display: flex; flex-direction: column; }
   .kpis b { font-size: 1.2em; }
   .kpis span { font-size: .75em; color: var(--secondary-text-color); }
+  .kpis i { font-style: normal; white-space: nowrap; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   button { font: inherit; cursor: pointer; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 10px; padding: 8px 12px; flex: 1 1 auto; }
   button:hover { background: var(--secondary-background-color); }

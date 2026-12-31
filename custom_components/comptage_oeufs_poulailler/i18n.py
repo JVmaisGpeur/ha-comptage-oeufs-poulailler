@@ -65,6 +65,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Also say whether a hen is sitting in a nesting box or hiding part of a nest."
         ),
         "field_eggs": "Total number of eggs visible in all the nesting boxes",
+        "fake_set": "Decoy eggs: {n}, taken into account at the next reading",
+        "fake_sync": "Decoy eggs taken into account ({fake}): {n} real egg(s) in the nests, nothing counted as laid",
+        "fake_missing": "{reading}: {seen} egg(s) seen for {fake} decoy(s): decoys hidden, moved or not in place yet",
+        "fake_changed": "Number of decoys changed during the reading: it is ignored",
+        "prompt_fake": "Note: {n} decoy egg(s) (plastic, wood, ceramic or balls) are left in the nesting boxes and look like real eggs. Count them like the others, without trying to recognise them, and do not subtract anything: the calculation is done afterwards.",
+        "field_eggs_fake": "Total number of eggs visible in all the nesting boxes, decoys included",
         "field_hen": "Is a hen in a nesting box or hiding part of a nest?",
     },
     "fr": {
@@ -119,6 +125,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indique aussi si une poule est présente dans un pondoir ou cache une partie d'un nid."
         ),
         "field_eggs": "Nombre total d'œufs visibles dans tous les pondoirs",
+        "fake_set": "Faux œufs : {n}, pris en compte à la prochaine lecture",
+        "fake_sync": "Faux œufs pris en compte ({fake}) : {n} vrai(s) œuf(s) dans les pondoirs, rien n'est compté comme pondu",
+        "fake_missing": "{reading} : {seen} œuf(s) vu(s) pour {fake} faux œuf(s) : faux œufs cachés, déplacés ou pas encore en place",
+        "fake_changed": "Nombre de faux œufs modifié pendant la lecture : elle est ignorée",
+        "prompt_fake": "Attention : {n} faux œuf(s) (plastique, bois, céramique ou balles) sont laissés dans les pondoirs et ressemblent à de vrais œufs. Compte-les comme les autres, sans chercher à les reconnaître, et ne soustrais rien : le calcul est fait ensuite.",
+        "field_eggs_fake": "Nombre total d'œufs visibles dans tous les pondoirs, faux œufs compris",
         "field_hen": "Une poule est-elle dans un pondoir ou cache-t-elle une partie d'un nid ?",
     },
     "de": {
@@ -173,6 +185,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Gib außerdem an, ob ein Huhn in einem Legenest sitzt oder einen Teil eines Nests verdeckt."
         ),
         "field_eggs": "Gesamtzahl der in allen Legenestern sichtbaren Eier",
+        "fake_set": "Attrappen: {n}, wird bei der nächsten Lesung berücksichtigt",
+        "fake_sync": "Attrappen berücksichtigt ({fake}): {n} echte(s) Ei(er) in den Nestern, nichts als gelegt gezählt",
+        "fake_missing": "{reading}: {seen} Ei(er) gesehen bei {fake} Attrappe(n): Attrappen verdeckt, verschoben oder noch nicht im Nest",
+        "fake_changed": "Anzahl der Attrappen während der Lesung geändert: Lesung wird ignoriert",
+        "prompt_fake": "Achtung: {n} Eierattrappe(n) (Kunststoff, Holz, Keramik oder Bälle) liegen in den Legenestern und sehen wie echte Eier aus. Zähle sie wie die anderen mit, ohne sie erkennen zu wollen, und ziehe nichts ab: Die Berechnung erfolgt danach.",
+        "field_eggs_fake": "Gesamtzahl der in allen Legenestern sichtbaren Eier, einschließlich Attrappen",
         "field_hen": "Sitzt ein Huhn in einem Legenest oder verdeckt es einen Teil eines Nests?",
     },
     "es": {
@@ -227,6 +245,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indica también si hay una gallina en un nido o si tapa una parte de un nido."
         ),
         "field_eggs": "Número total de huevos visibles en todos los nidos",
+        "fake_set": "Huevos falsos: {n}, se tendrá en cuenta en la próxima lectura",
+        "fake_sync": "Huevos falsos tenidos en cuenta ({fake}): {n} huevo(s) de verdad en los nidos, nada contado como puesto",
+        "fake_missing": "{reading}: {seen} huevo(s) vistos para {fake} huevo(s) falso(s): ocultos, movidos o aún sin colocar",
+        "fake_changed": "Número de huevos falsos modificado durante la lectura: se ignora",
+        "prompt_fake": "Atención: hay {n} huevo(s) falso(s) (plástico, madera, cerámica o pelotas) en los nidos y parecen huevos de verdad. Cuéntalos como los demás, sin intentar reconocerlos, y no restes nada: el cálculo se hace después.",
+        "field_eggs_fake": "Número total de huevos visibles en todos los nidos, incluidos los falsos",
         "field_hen": "¿Hay una gallina en un nido o tapa una parte de un nido?",
     },
     "it": {
@@ -281,6 +305,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indica anche se una gallina è in un nido o ne copre una parte."
         ),
         "field_eggs": "Numero totale di uova visibili in tutti i nidi",
+        "fake_set": "Uova finte: {n}, considerate alla prossima lettura",
+        "fake_sync": "Uova finte considerate ({fake}): {n} uovo/a vere nei nidi, nulla contato come deposto",
+        "fake_missing": "{reading}: {seen} uovo/a viste per {fake} uovo/a finte: nascoste, spostate o non ancora posate",
+        "fake_changed": "Numero di uova finte modificato durante la lettura: viene ignorata",
+        "prompt_fake": "Attenzione: {n} uovo/a finte (plastica, legno, ceramica o palline) sono lasciate nei nidi e sembrano uova vere. Contale come le altre, senza cercare di riconoscerle, e non sottrarre nulla: il calcolo viene fatto dopo.",
+        "field_eggs_fake": "Numero totale di uova visibili in tutti i nidi, uova finte comprese",
         "field_hen": "C'è una gallina in un nido o ne copre una parte?",
     },
     "nl": {
@@ -335,6 +365,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Geef ook aan of er een kip in een legnest zit of een deel van een nest bedekt."
         ),
         "field_eggs": "Totaal aantal zichtbare eieren in alle legnesten",
+        "fake_set": "Nepeieren: {n}, meegenomen bij de volgende lezing",
+        "fake_sync": "Nepeieren meegenomen ({fake}): {n} echt(e) ei(eren) in de nesten, niets als gelegd geteld",
+        "fake_missing": "{reading}: {seen} ei(eren) gezien voor {fake} nepei(eren): verborgen, verplaatst of nog niet geplaatst",
+        "fake_changed": "Aantal nepeieren gewijzigd tijdens de lezing: deze wordt genegeerd",
+        "prompt_fake": "Let op: er liggen {n} nepei(eren) (plastic, hout, keramiek of balletjes) in de legnesten en ze lijken op echte eieren. Tel ze mee zoals de andere, zonder ze te proberen herkennen, en trek niets af: de berekening gebeurt daarna.",
+        "field_eggs_fake": "Totaal aantal zichtbare eieren in alle legnesten, nepeieren inbegrepen",
         "field_hen": "Zit er een kip in een legnest of bedekt ze een deel van een nest?",
     },
     "pt": {
@@ -389,6 +425,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indica também se há uma galinha num ninho ou se ela tapa parte de um ninho."
         ),
         "field_eggs": "Número total de ovos visíveis em todos os ninhos",
+        "fake_set": "Ovos falsos: {n}, considerados na próxima leitura",
+        "fake_sync": "Ovos falsos considerados ({fake}): {n} ovo(s) verdadeiro(s) nos ninhos, nada contado como posto",
+        "fake_missing": "{reading}: {seen} ovo(s) vistos para {fake} ovo(s) falso(s): escondidos, deslocados ou ainda por colocar",
+        "fake_changed": "Número de ovos falsos alterado durante a leitura: é ignorada",
+        "prompt_fake": "Atenção: há {n} ovo(s) falso(s) (plástico, madeira, cerâmica ou bolas) nos ninhos e parecem ovos verdadeiros. Conta-os como os outros, sem tentar reconhecê-los, e não subtraias nada: o cálculo é feito depois.",
+        "field_eggs_fake": "Número total de ovos visíveis em todos os ninhos, ovos falsos incluídos",
         "field_hen": "Há uma galinha num ninho ou ela tapa parte de um ninho?",
     },
 }

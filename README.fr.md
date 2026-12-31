@@ -90,6 +90,7 @@ Les identifiants suivent la langue de Home Assistant au moment de l'ajout. Exemp
 | `switch.<nom>_comptage_automatique` | Pause / reprise |
 | `switch.<nom>_verification_du_comptage` | 2ᵉ photo pour confirmer chaque changement (désactiver = une requête IA de moins par changement) |
 | `time.<nom>_heure_de_debut`, `time.<nom>_heure_de_fin` | Plage de comptage |
+| `number.<nom>_faux_oeufs` | Nombre de faux œufs laissés dans les pondoirs (0 à 20) |
 | `number.<nom>_intervalle_de_comptage`, `number.<nom>_delai_de_confirmation` | Réglages (minutes) |
 
 ## Actions (services)
@@ -98,7 +99,7 @@ Les identifiants suivent la langue de Home Assistant au moment de l'ajout. Exemp
 |---|---|
 | `comptage_oeufs_poulailler.compter_maintenant` | – |
 | `comptage_oeufs_poulailler.corriger` | `date`, `nombre` |
-| `comptage_oeufs_poulailler.oeufs_ramasses` | `restants` (0 par défaut) |
+| `comptage_oeufs_poulailler.oeufs_ramasses` | `restants` (0 par défaut, sans les faux œufs) |
 | `comptage_oeufs_poulailler.importer_historique` | `entity_id` d'un `input_text` |
 
 Toutes acceptent `config_entry_id` pour viser un poulailler précis.
@@ -107,6 +108,7 @@ Toutes acceptent `config_entry_id` pour viser un poulailler précis.
 
 - **Le comptage rate des œufs ?** Ouvrez « Photos des détections » : les deux photos et les valeurs lues montrent si c'est l'IA qui se trompe (affinez la consigne) ou la photo (cadrage, lumière).
 - **Les œufs bruns ou foncés ne sont pas comptés ?** En couleur, ils se confondent avec la paille. Activez la photo en noir et blanc (sélecteur jour/nuit dans **Configurer**).
+- **Des faux œufs dans les pondoirs ?** (1.4.0) Indiquez leur nombre dans la carte, ⚙️ Réglages. L'IA est prévenue et les compte avec les autres, car ils se distinguent mal d'un vrai œuf sur une photo ; l'intégration les retire ensuite. Ils n'apparaissent donc ni dans les totaux, ni dans « dans les pondoirs », ni dans les notifications. Changez ce nombre **au moment** où vous en ajoutez ou en retirez, de préférence pondoirs vides. La note s'ajoute aussi à une consigne personnalisée : si la vôtre parlait déjà de faux œufs, retirez ce passage.
 - **Économiser des requêtes IA ?** Dans la carte, ⚙️ Réglages, décochez « Vérifier chaque changement par une 2ᵉ photo » (interrupteur « Vérification du comptage », 1.3.0). Un nouvel œuf ou un ramassage est alors accepté dès la 1ʳᵉ photo : une requête de moins par changement, mais une erreur de lecture de l'IA n'est plus rattrapée. Le plus gros gain reste l'intervalle de comptage et le seuil de changement d'image.
 - **L'IA est appelée trop souvent ?** Montez le seuil de changement d'image (ex. 0,3 %). **Un œuf est raté ?** Baissez-le, ou mettez 0 pour toujours appeler l'IA.
 - **« Service d'IA surchargé » dans le journal ?** Ça vient du fournisseur d'IA : essayez un modèle plus léger (Gemini « Lite »).

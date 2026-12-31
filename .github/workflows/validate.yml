@@ -32,4 +32,17 @@ jobs:
       - run: python tests/test_aucune_donnee_personnelle.py
       - run: python -m py_compile custom_components/comptage_oeufs_poulailler/*.py
       - run: python tests/test_mode_nuit.py
+      - run: python tests/test_faux_oeufs.py
       - run: node --check custom_components/comptage_oeufs_poulailler/frontend/comptage-oeufs-poulailler-card.js
+
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest-homeassistant-custom-component home-assistant-frontend PyTurboJPEG
+      - run: pytest -q -o asyncio_mode=auto tests/test_home_assistant.py
+        env:
+          PYTHONPATH: ${{ github.workspace }}
