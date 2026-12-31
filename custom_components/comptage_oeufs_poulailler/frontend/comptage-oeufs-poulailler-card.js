@@ -36,6 +36,7 @@ const parseIso = (s) => {
 // Add a language: copy the "en" block, translate the values, keep {placeholders}.
 const I18N = {
   en: {
+    back: "Back",
     loading: "Loading…", error_hint: "Is the “Comptage Œufs Poulailler” integration configured?",
     status_counting: "⏳ Counting", status_paused: "⏸ Paused",
     eggs_today_one: "egg laid today", eggs_today_other: "eggs laid today",
@@ -58,6 +59,7 @@ const I18N = {
     card_desc: "Egg counter, editable history, chart and detection photos.",
   },
   fr: {
+    back: "Retour",
     loading: "Chargement…", error_hint: "L'intégration « Comptage Œufs Poulailler » est-elle configurée ?",
     status_counting: "⏳ Comptage en cours", status_paused: "⏸ En pause",
     eggs_today_one: "œuf pondu aujourd'hui", eggs_today_other: "œufs pondus aujourd'hui",
@@ -80,6 +82,7 @@ const I18N = {
     card_desc: "Compteur d'œufs, historique corrigeable, graphique et photos des détections.",
   },
   de: {
+    back: "Zurück",
     loading: "Wird geladen…", error_hint: "Ist die Integration „Comptage Œufs Poulailler“ eingerichtet?",
     status_counting: "⏳ Zählung läuft", status_paused: "⏸ Pausiert",
     eggs_today_one: "Ei heute gelegt", eggs_today_other: "Eier heute gelegt",
@@ -102,6 +105,7 @@ const I18N = {
     card_desc: "Eierzähler, korrigierbarer Verlauf, Diagramm und Erkennungsfotos.",
   },
   es: {
+    back: "Volver",
     loading: "Cargando…", error_hint: "¿Está configurada la integración «Comptage Œufs Poulailler»?",
     status_counting: "⏳ Contando", status_paused: "⏸ En pausa",
     eggs_today_one: "huevo puesto hoy", eggs_today_other: "huevos puestos hoy",
@@ -124,6 +128,7 @@ const I18N = {
     card_desc: "Contador de huevos, historial editable, gráfico y fotos de detecciones.",
   },
   it: {
+    back: "Indietro",
     loading: "Caricamento…", error_hint: "L'integrazione «Comptage Œufs Poulailler» è configurata?",
     status_counting: "⏳ Conteggio in corso", status_paused: "⏸ In pausa",
     eggs_today_one: "uovo deposto oggi", eggs_today_other: "uova deposte oggi",
@@ -146,6 +151,7 @@ const I18N = {
     card_desc: "Contatore di uova, cronologia modificabile, grafico e foto dei rilevamenti.",
   },
   nl: {
+    back: "Terug",
     loading: "Laden…", error_hint: "Is de integratie ‘Comptage Œufs Poulailler’ ingesteld?",
     status_counting: "⏳ Bezig met tellen", status_paused: "⏸ Gepauzeerd",
     eggs_today_one: "ei vandaag gelegd", eggs_today_other: "eieren vandaag gelegd",
@@ -168,6 +174,7 @@ const I18N = {
     card_desc: "Eierteller, aanpasbare geschiedenis, grafiek en detectiefoto's.",
   },
   pt: {
+    back: "Voltar",
     loading: "A carregar…", error_hint: "A integração «Comptage Œufs Poulailler» está configurada?",
     status_counting: "⏳ A contar", status_paused: "⏸ Em pausa",
     eggs_today_one: "ovo posto hoje", eggs_today_other: "ovos postos hoje",
@@ -200,6 +207,10 @@ const translate = (lang, key, params = {}) => {
   const template = I18N[langOf(lang)][key] ?? I18N.en[key] ?? key;
   return template.replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m));
 };
+
+const PARTS = ["hero", "photo", "journal", "chart", "history", "events", "settings", "info"];
+const LISTS = [".scroll", ".journal"];
+const unsigned = (text) => String(text || "").replace(/(\?|&amp;|&)authSig=[^"&]*/g, "$1");
 
 const EVENT_STYLES = { confirme: ["✅", "ok"], rejete: ["❌", "ko"], ramassage: ["🧺", "info"] };
 
@@ -397,6 +408,7 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
         box.querySelector("img").src = el.dataset.src;
         box.querySelector(".caption").textContent = el.dataset.caption || "";
         box.hidden = false;
+        box.querySelector(".bk").focus({ preventScroll: true });
         break;
       }
       case "close-zoom":
@@ -448,24 +460,81 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
     }
     this._pending = false;
     const c = this._config;
-    let body;
-    if (this._error) {
-      body = `<div class="empty">⚠️ ${esc(this._error)}<br><small>${esc(this._t("error_hint"))}</small></div>`;
-    } else if (!this._data) {
-      body = `<div class="empty">${this._t("loading")}</div>`;
-    } else {
-      body = [
-        this._renderHero(),
-        c.show_camera ? this._renderPhoto() : "",
-        c.show_journal ? this._renderJournal() : "",
-        c.show_chart ? this._renderChart() : "",
-        c.show_history ? this._renderHistory() : "",
-        c.show_photos ? this._renderEvents() : "",
-        c.show_settings ? this._renderSettings() : "",
-      ].join("");
+    /* Lecture ratée après une première réussie : les dernières données restent, l'erreur s'ajoute en bas */
+    const info = this._error ? `<div class="empty">⚠️ ${esc(this._error)}<br><small>${esc(this._t("error_hint"))}</small></div>` : "";
+    const parts = !this._data
+        ? { info: info || `<div class="empty">${this._t("loading")}</div>` }
+        : {
+            info,
+            hero: this._renderHero(),
+            photo: c.show_camera ? this._renderPhoto() : "",
+            journal: c.show_journal ? this._renderJournal() : "",
+            chart: c.show_chart ? this._renderChart() : "",
+            history: c.show_history ? this._renderHistory() : "",
+            events: c.show_photos ? this._renderEvents() : "",
+            settings: c.show_settings ? this._renderSettings() : "",
+          };
+    this._paint(parts);
+  }
+
+  /* Seule une partie dont le contenu change est refaite. Les photos déjà affichées et le défilement des
+     listes sont gardés : sinon la page raccourcit un instant et l'iPhone remonte pendant la lecture. */
+  _paint(parts) {
+    const root = this.shadowRoot;
+    if (!root.querySelector("ha-card")) {
+      root.innerHTML = `<style>${STYLE}</style><ha-card>${PARTS.map((k) => `<div class="part" data-part="${k}"></div>`).join("")}</ha-card>
+      <div class="lightbox" hidden data-action="close-zoom" role="dialog" aria-modal="true" aria-label="${esc(this._t("photos"))}"><img alt=""><div class="caption"></div><button class="bk" data-action="close-zoom"></button></div>`;
+      root.addEventListener("load", (ev) => this._ratio(ev.target), true);
     }
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${body}</ha-card>
-      <div class="lightbox" hidden data-action="close-zoom"><img alt=""><div class="caption"></div></div>`;
+    root.querySelector(".bk").textContent = `← ${this._t("back")}`;
+    this._shown ??= {};
+    for (const k of PARTS) {
+      const html = parts[k] || "";
+      /* L'adresse signée d'une photo change à chaque lecture, pas la photo */
+      const key = unsigned(html);
+      const box = root.querySelector(`[data-part="${k}"]`);
+      if (this._shown[k] === key) {
+        if (html.includes("authSig=")) this._links(box, html);
+        /* Réglage refusé par Home Assistant : la vraie valeur revient */
+        for (const i of box.querySelectorAll("input[data-setting]")) if (i.value !== i.defaultValue) i.value = i.defaultValue;
+        for (const i of box.querySelectorAll("input[data-toggle]")) i.checked = i.defaultChecked;
+        continue;
+      }
+      this._shown[k] = key;
+      const next = document.createElement("template");
+      next.innerHTML = html;
+      const name = (i) => (i.matches(".live") ? "live" : unsigned(i.getAttribute("src")));
+      const old = new Map([...box.querySelectorAll("img")].map((i) => [name(i), i]));
+      for (const img of next.content.querySelectorAll("img")) {
+        const kept = old.get(name(img));
+        if (kept) {
+          const live = img.matches(".live") && kept.getAttribute("src") !== img.getAttribute("src");
+          for (const a of img.attributes) if (a.name !== "src" || live) kept.setAttribute(a.name, a.value);
+          old.delete(name(img));
+          img.replaceWith(kept);
+        } else if (this._shape) img.style.aspectRatio = `auto ${this._shape}`;
+      }
+      const tops = LISTS.map((q) => box.querySelector(q)?.scrollTop || 0);
+      box.replaceChildren(next.content);
+      LISTS.forEach((q, i) => {
+        if (tops[i]) box.querySelector(q).scrollTop = tops[i];
+      });
+    }
+  }
+
+  /* Nouvelles adresses signées pour agrandir une photo, sans la recharger */
+  _links(box, html) {
+    const next = document.createElement("template");
+    next.innerHTML = html;
+    const fresh = [...next.content.querySelectorAll("img[data-src]")];
+    box.querySelectorAll("img[data-src]").forEach((img, i) => {
+      if (fresh[i]) img.dataset.src = fresh[i].dataset.src;
+    });
+  }
+
+  /* Format des photos : la place de la suivante est réservée avant son arrivée */
+  _ratio(img) {
+    if (img.matches?.("img.photo") && img.naturalWidth) this._shape = `${img.naturalWidth} / ${img.naturalHeight}`;
   }
 
   _renderHero() {
@@ -644,6 +713,8 @@ class ComptageOeufsPoulaillerCard extends HTMLElement {
 const STYLE = `
   :host { --egg: #F2A93B; --today: #4F8FDB; }
   ha-card { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .part { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .part:empty { display: none; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .title { font-size: 1.25em; font-weight: 600; }
   .chip { font-size: .8em; padding: 3px 10px; border-radius: 12px; background: var(--secondary-background-color); white-space: nowrap; }
@@ -708,8 +779,10 @@ const STYLE = `
   .empty.small { padding: 8px; font-size: .9em; }
   .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999; cursor: zoom-out; padding: 16px; }
   .lightbox[hidden] { display: none; }
-  .lightbox img { max-width: 100%; max-height: 85vh; border-radius: 8px; }
+  .lightbox img { max-width: 100%; max-height: 72vh; border-radius: 8px; }
   .lightbox .caption { color: #fff; margin-top: 8px; text-align: center; }
+  .lightbox .bk { flex: none; width: min(100%, 420px); min-height: 48px; margin-top: 12px; margin-bottom: env(safe-area-inset-bottom, 0px); background: #1a73e8; border-color: #1a73e8; color: #fff; font-weight: 500; }
+  .lightbox .bk:active { background: #1257b0; border-color: #1257b0; }
 `;
 
 if (!customElements.get("comptage-oeufs-poulailler-card")) {

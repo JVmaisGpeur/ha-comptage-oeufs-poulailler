@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Faux Home Assistant, valeurs inventées. L'adresse signée de la photo change à chaque lecture, comme en vrai. -->
+<style>:root{--divider-color:#ddd;--card-background-color:#fff;--secondary-background-color:#f3f4f5}body{margin:0}</style>
+<div id="vue"></div>
+<script>
+const errs = [], appels = [];
+addEventListener("error", (e) => errs.push(e.message));
+customElements.define("ha-card", class extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host{display:block}</style><slot></slot>"; }
+});
+const jour = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const heure = new Date().toISOString();
+const cles = ["oeufs_aujourdhui", "comptage_automatique", "verification_du_comptage", "heure_de_debut", "intervalle_de_comptage", "faux_oeufs"];
+const E = { photo: 1, oeufs: 3, lignes: 8, refus: false, panne: false };
+const signe = (p) => `http://essai.test/${p}?v=1&authSig=${Math.random()}`;
+const donnees = () => ({
+  title: "Exemple", today: E.oeufs, today_date: jour(0), baseline: 1, auto: true, verify: true, fake: 2, counting: false,
+  settings: { start: "09:00:00", end: "18:00:00", interval: 20, delay: 2 }, last_reading: { time: heure, eggs: 1 }, camera: "camera.x",
+  last_image_url: signe(`photo${E.photo}`), entities: Object.fromEntries(cles.map((k) => [k, `number.${k}`])),
+  stats: { hier: 4 }, history: Array.from({ length: 60 }, (_, i) => ({ date: jour(i), count: i % 6 })),
+  journal: Array.from({ length: E.lignes }, (_, i) => `10:20:1${i} Lecture ${i}, ligne assez longue pour passer sur deux lignes du journal`),
+  events: [1, 2, 3].map((i) => ({ type: "confirme", time: heure, lecture1: 1, lecture2: 1, avant: 0, apres: 1, urls: [signe(`e${i}a`), signe(`e${i}b`)] })),
+});
+const hass = () => ({
+  language: "fr", locale: { language: "fr" }, states: {}, entities: {},
+  callWS: async () => { if (E.panne) throw new Error("panne"); return donnees(); },
+  callService: async (...a) => { appels.push(a); if (E.refus) throw new Error("refus"); },
+});
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = () => carte.shadowRoot;
+let carte;
+async function pose() {
+  await customElements.whenDefined("comptage-oeufs-poulailler-card");
+  carte = document.createElement("comptage-oeufs-poulailler-card");
+  carte.setConfig({});
+  carte.hass = hass();
+  document.getElementById("vue").append(carte);
+  await pause(900);
+}
+/* Relève la position 12 fois après une nouvelle lecture ; les photos mettent 300 ms à arriver */
+async function lecture(depart, change = {}) {
+  const z = document.scrollingElement;
+  z.scrollTop = depart;
+  await pause(50);
+  const debut = z.scrollTop, vus = [];
+  Object.assign(E, change);
+  await carte._fetch();
+  for (let i = 0; i < 12; i++) { vus.push(z.scrollTop); await pause(50); }
+  return { debut, mini: Math.min(...vus), maxi: Math.max(...vus), hauteur: z.scrollHeight, errs };
+}
+</script></html>
