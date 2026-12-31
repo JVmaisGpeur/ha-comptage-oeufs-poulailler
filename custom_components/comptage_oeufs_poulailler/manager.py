@@ -138,6 +138,7 @@ class PoulaillerManager:
         self._lock = asyncio.Lock()
         self._unsubs: list = []
         self._ref_thumb: bytes | None = None
+        self._collected: tuple[int, bytes | None] | None = None  # (eggs, photo) before a collection
         self.media_root: Path | None = None
         self._media_uri: str | None = None
         self.media_url: str | None = None
@@ -349,6 +350,7 @@ class PoulaillerManager:
             return True
 
         n1 = r1.eggs
+        collected, self._collected = self._collected, None
         before = self.data.get("fake_from")
         if before is not None and not (r1.hen and n1 < base):
             # First reading since the number of decoys changed: they must not count as laid
@@ -360,6 +362,11 @@ class PoulaillerManager:
                 self.data["baseline"] = n1
                 self._log("fake_sync", fake=fake, n=n1)
                 return True
+        elif collected and self._still_there(collected, r1):
+            # "Eggs collected" was indicated before taking them: the same eggs are not laid twice
+            self.data["baseline"] = n1
+            self._log("not_collected", n=n1)
+            return True
         if n1 == base:
             self._log("same", reading=_reading(1), n=n1)
             return True
@@ -431,6 +438,14 @@ class PoulaillerManager:
         else:
             self._log("drop_not_confirmed", reading=_reading(2), n=n2, base=base2)
         return True
+
+    def _still_there(self, collected: tuple[int, bytes | None], reading: Reading) -> bool:
+        """Same eggs and same photo as before the collection was indicated."""
+        eggs, thumb = collected
+        if reading.eggs != eggs or not thumb or not self._ref_thumb:
+            return False
+        sensitivity = float(self.options.get(CONF_SENSITIVITY, DEFAULT_SENSITIVITY)) / 100
+        return changed_fraction(self._ref_thumb, thumb) < sensitivity
 
     def _fake_changed(self, fake: int) -> bool:
         """The number of decoys changed during the reading: it is worth nothing, wait for the next one."""
@@ -679,7 +694,13 @@ class PoulaillerManager:
 
     @callback
     def async_collected(self, remaining: int = 0) -> None:
-        self.data["baseline"] = max(0, int(remaining))
+        remaining = max(0, int(remaining))
+        before = self.data["baseline"]
+        if before is not None and before > remaining:
+            self._collected = (before, self._ref_thumb)
+        # The last reading is out of date: without this, an unchanged photo would count it again
+        self._ref_thumb = None
+        self.data["baseline"] = remaining
         self._log("collected", n=remaining)
 
     async def async_import(self, entity_id: str) -> int:

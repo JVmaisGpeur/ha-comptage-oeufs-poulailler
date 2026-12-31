@@ -65,6 +65,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Also say whether a hen is sitting in a nesting box or hiding part of a nest."
         ),
         "field_eggs": "Total number of eggs visible in all the nesting boxes",
+        "not_collected": "The {n} egg(s) already counted are still in the nests: nothing counted again",
         "fake_set": "Decoy eggs: {n}, taken into account at the next reading",
         "fake_sync": "Decoy eggs taken into account ({fake}): {n} real egg(s) in the nests, nothing counted as laid",
         "fake_missing": "{reading}: {seen} egg(s) seen for {fake} decoy(s): decoys hidden, moved or not in place yet",
@@ -125,6 +126,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indique aussi si une poule est présente dans un pondoir ou cache une partie d'un nid."
         ),
         "field_eggs": "Nombre total d'œufs visibles dans tous les pondoirs",
+        "not_collected": "Les {n} œuf(s) déjà compté(s) sont encore dans les pondoirs : rien n'est compté une deuxième fois",
         "fake_set": "Faux œufs : {n}, pris en compte à la prochaine lecture",
         "fake_sync": "Faux œufs pris en compte ({fake}) : {n} vrai(s) œuf(s) dans les pondoirs, rien n'est compté comme pondu",
         "fake_missing": "{reading} : {seen} œuf(s) vu(s) pour {fake} faux œuf(s) : faux œufs cachés, déplacés ou pas encore en place",
@@ -185,6 +187,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Gib außerdem an, ob ein Huhn in einem Legenest sitzt oder einen Teil eines Nests verdeckt."
         ),
         "field_eggs": "Gesamtzahl der in allen Legenestern sichtbaren Eier",
+        "not_collected": "Die {n} bereits gezählten Ei(er) liegen noch in den Nestern: nichts wird doppelt gezählt",
         "fake_set": "Attrappen: {n}, wird bei der nächsten Lesung berücksichtigt",
         "fake_sync": "Attrappen berücksichtigt ({fake}): {n} echte(s) Ei(er) in den Nestern, nichts als gelegt gezählt",
         "fake_missing": "{reading}: {seen} Ei(er) gesehen bei {fake} Attrappe(n): Attrappen verdeckt, verschoben oder noch nicht im Nest",
@@ -245,6 +248,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indica también si hay una gallina en un nido o si tapa una parte de un nido."
         ),
         "field_eggs": "Número total de huevos visibles en todos los nidos",
+        "not_collected": "Los {n} huevo(s) ya contados siguen en los nidos: no se cuenta nada dos veces",
         "fake_set": "Huevos falsos: {n}, se tendrá en cuenta en la próxima lectura",
         "fake_sync": "Huevos falsos tenidos en cuenta ({fake}): {n} huevo(s) de verdad en los nidos, nada contado como puesto",
         "fake_missing": "{reading}: {seen} huevo(s) vistos para {fake} huevo(s) falso(s): ocultos, movidos o aún sin colocar",
@@ -305,6 +309,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indica anche se una gallina è in un nido o ne copre una parte."
         ),
         "field_eggs": "Numero totale di uova visibili in tutti i nidi",
+        "not_collected": "Le {n} uovo/a già contate sono ancora nei nidi: nulla viene contato due volte",
         "fake_set": "Uova finte: {n}, considerate alla prossima lettura",
         "fake_sync": "Uova finte considerate ({fake}): {n} uovo/a vere nei nidi, nulla contato come deposto",
         "fake_missing": "{reading}: {seen} uovo/a viste per {fake} uovo/a finte: nascoste, spostate o non ancora posate",
@@ -365,6 +370,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Geef ook aan of er een kip in een legnest zit of een deel van een nest bedekt."
         ),
         "field_eggs": "Totaal aantal zichtbare eieren in alle legnesten",
+        "not_collected": "De {n} al getelde ei(eren) liggen nog in de nesten: niets wordt dubbel geteld",
         "fake_set": "Nepeieren: {n}, meegenomen bij de volgende lezing",
         "fake_sync": "Nepeieren meegenomen ({fake}): {n} echt(e) ei(eren) in de nesten, niets als gelegd geteld",
         "fake_missing": "{reading}: {seen} ei(eren) gezien voor {fake} nepei(eren): verborgen, verplaatst of nog niet geplaatst",
@@ -425,6 +431,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "Indica também se há uma galinha num ninho ou se ela tapa parte de um ninho."
         ),
         "field_eggs": "Número total de ovos visíveis em todos os ninhos",
+        "not_collected": "Os {n} ovo(s) já contados ainda estão nos ninhos: nada é contado duas vezes",
         "fake_set": "Ovos falsos: {n}, considerados na próxima leitura",
         "fake_sync": "Ovos falsos considerados ({fake}): {n} ovo(s) verdadeiro(s) nos ninhos, nada contado como posto",
         "fake_missing": "{reading}: {seen} ovo(s) vistos para {fake} ovo(s) falso(s): escondidos, deslocados ou ainda por colocar",

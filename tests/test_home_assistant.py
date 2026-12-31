@@ -15,6 +15,7 @@ from homeassistant.setup import async_setup_component  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
 DOMAIN = "comptage_oeufs_poulailler"
+PHOTO = {"contenu": b"photo"}
 COMPONENTS = str(pathlib.Path(__file__).resolve().parent.parent / "custom_components")
 
 
@@ -59,7 +60,7 @@ async def installer(hass, monkeypatch, tmp_path, hass_storage, donnees=None, opt
     import custom_components.comptage_oeufs_poulailler.manager as module
 
     async def image(*_a, **_k):
-        return SimpleNamespace(content=b"photo")
+        return SimpleNamespace(content=PHOTO["contenu"])
 
     async def attendre(_s):
         return None
@@ -176,3 +177,47 @@ async def test_mise_a_jour_depuis_1_3_et_suppression(hass, monkeypatch, tmp_path
     assert f"{DOMAIN}.{entry.entry_id}" not in hass_storage
     assert not dossier.exists()
     assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+
+
+@pytest.mark.parametrize("verifier", [True, False])
+async def test_oeufs_ramasses_photo_inchangee(hass, monkeypatch, tmp_path, hass_storage, ia, verifier):
+    """« Œufs ramassés » puis photo jugée inchangée : l'ancienne lecture n'est pas comptée une 2e fois."""
+    entry, manager = await installer(hass, monkeypatch, tmp_path, hass_storage)
+    import custom_components.comptage_oeufs_poulailler.manager as module
+
+    monkeypatch.setattr(module, "thumbnail", lambda contenu: contenu)
+    monkeypatch.setitem(PHOTO, "contenu", bytes([10] * 100))
+    manager.async_set_setting("verify", verifier)
+
+    async def auto(oeufs):
+        ia.oeufs = oeufs
+        avant = len(ia.demandes)
+        await manager.async_count("auto")
+        await hass.async_block_till_done()
+        return manager.data["today"], manager.data["baseline"], len(ia.demandes) - avant
+
+    async def ramasser():
+        bouton = entite(hass, entry, "oeufs_ramasses", "button")
+        await hass.services.async_call("button", "press", {"entity_id": bouton}, blocking=True)
+
+    await auto(0)
+    monkeypatch.setitem(PHOTO, "contenu", bytes([10] * 90 + [200] * 10))
+    assert (await auto(3))[:2] == (3, 3)
+    assert await auto(3) == (3, 3, 0)  # image inchangée : IA non sollicitée
+
+    # Œufs vraiment ramassés, mais la photo a trop peu changé pour s'en apercevoir
+    await ramasser()
+    assert manager.data["baseline"] == 0
+    assert await auto(0) == (3, 0, 1)
+
+    # Ramassage indiqué avant de prendre les œufs : même photo, mêmes œufs
+    assert (await compter(hass, manager, ia, 3)) == (6, 3)
+    await ramasser()
+    assert (await auto(3))[:2] == (6, 3)
+    assert (await compter(hass, manager, ia, 0)) == (6, 0)
+
+    # Autant d'œufs qu'avant, mais photo différente : ce sont de nouveaux œufs
+    assert (await compter(hass, manager, ia, 1)) == (7, 1)
+    await ramasser()
+    monkeypatch.setitem(PHOTO, "contenu", bytes([10] * 60 + [200] * 40))
+    assert (await auto(1))[:2] == (8, 1)

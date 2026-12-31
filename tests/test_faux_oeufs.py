@@ -13,7 +13,7 @@ import sys
 import types
 
 DOSSIER = pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "comptage_oeufs_poulailler"
-CLES = ("fake_set", "fake_sync", "fake_missing", "fake_changed", "prompt_fake", "field_eggs_fake")
+CLES = ("not_collected", "fake_set", "fake_sync", "fake_missing", "fake_changed", "prompt_fake", "field_eggs_fake")
 
 
 def _module(nom):
