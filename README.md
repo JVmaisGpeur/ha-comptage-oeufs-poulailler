@@ -6,7 +6,7 @@ Home Assistant integration that **counts the eggs laid every day** using a camer
 
 🌍 Available in **English, Français, Deutsch, Español, Italiano, Nederlands and Português**: setup screens, entities, journal, notifications, AI instructions and card all follow your Home Assistant language.
 
-![Lovelace card](docs/card.png)
+<p align="center"><img src="docs/card.png" alt="Lovelace card" width="480"></p>
 
 ## Features
 

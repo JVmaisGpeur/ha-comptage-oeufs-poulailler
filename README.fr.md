@@ -6,7 +6,7 @@ Intégration Home Assistant qui **compte les œufs pondus chaque jour** grâce �
 
 🌍 Disponible en **français, English, Deutsch, Español, Italiano, Nederlands et Português** : écrans de configuration, entités, journal, notifications, consigne de l'IA et carte suivent la langue de Home Assistant.
 
-![Carte Lovelace](docs/carte.png)
+<p align="center"><img src="docs/carte.png" alt="Carte Lovelace" width="480"></p>
 
 ## Fonctionnalités
 
